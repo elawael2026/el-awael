@@ -365,14 +365,6 @@ html[data-theme="dark"] .strip{background:#000}
 .done p{color:#4d4a47;font-size:13.5px;margin:0 0 16px}
 .done .ord{background:var(--soft);border:1px dashed #ded9d4;border-radius:14px;padding:13px;font-size:13px;color:#3d3d3d;margin-bottom:16px}
 
-/* sticky bar */
-.stickybar{position:fixed;inset-inline:0;bottom:0;z-index:70;background:#fff;border-top:1px solid var(--line);
-  padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;
-  box-shadow:0 -10px 26px rgba(20,20,20,.07)}
-.stickybar .tx{flex:1 1 auto;font-size:11.5px;color:var(--muted)}
-.stickybar .tx b{display:block;font-size:15px;color:var(--black)}
-.stickybar .btn{padding:11px 17px;font-size:14px}
-
 /* footer */
 footer.site{border-top:1px solid var(--line);margin-top:34px;padding:28px 0 44px;background:#fff}
 footer .cols{display:grid;grid-template-columns:1fr;gap:20px}
@@ -623,7 +615,6 @@ footer .note{border-top:1px solid var(--line);margin-top:22px;padding-top:13px;f
 </footer>
 
 <div class="toast"><div id="toastInner"></div></div>
-<div class="stickybar hidden" id="sticky"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
@@ -778,7 +769,7 @@ function nav(view, push){
   renderAll();
   window.scrollTo({top:0,behavior:'auto'});
 }
-window.addEventListener('popstate', e=>{ if(e.state){ Object.assign(S,e.state); renderAll(); } });
+window.addEventListener('popstate', e=>{ if(e.state){ const keep=S.cart; Object.assign(S,e.state); S.cart=keep; renderAll(); } });
 
 /* ---------- chrome ---------- */
 function deliveryFeeFor(gov){
@@ -795,13 +786,30 @@ function cartTotal(){
 function syncChrome(){
   const n = S.cart.reduce((a,i)=>a+i.qty,0);
   $('#cartCount').textContent = n;
-  const t = cartTotal(), bar = $('#sticky');
-  if(n>0 && S.view!=='cart' && S.view!=='done'){
-    bar.classList.remove('hidden');
-    bar.innerHTML = '<div class="tx"><b>السلة ('+n+') — '+money(t.grand)+'</b>'+(t.free?'التوصيل مجاني':'+ '+money(CONFIG.deliveryFee)+' توصيل')+'</div>'
-      + '<button class="btn btn-red" onclick="nav(\'cart\')">اذهب للسلة</button>';
-    document.body.style.paddingBottom='78px';
-  } else { bar.classList.add('hidden'); bar.innerHTML=''; document.body.style.paddingBottom=''; }
+}
+
+/* ---------- السلة بتتحفظ في المتصفح ---------- */
+const CART_KEY='awael_cart_v1';
+function saveCart(){
+  try{
+    localStorage.setItem(CART_KEY, JSON.stringify(S.cart.map(function(i){
+      return {key:i.key, title:i.title, price:i.price, qty:i.qty};
+    })));
+  }catch(e){}
+}
+function loadCart(){
+  var arr=null;
+  try{ arr=JSON.parse(localStorage.getItem(CART_KEY)||'[]'); }catch(e){ arr=null; }
+  if(!arr || !arr.length) return;
+  var out=[];
+  arr.forEach(function(x){
+    if(!x || !x.key) return;
+    var it=CATALOG.find(function(i){ return itemKey(i)===x.key; });
+    if(!it) return;                                  /* الكتاب مش موجود في الكتالوج الحالي */
+    out.push({key:x.key, title:x.title||it.title, it:it,
+      price:Number(x.price)||priceOf(it), qty:Math.max(1,Math.min(20,Number(x.qty)||1))});
+  });
+  S.cart=out;
 }
 
 /* ---------- home ---------- */
@@ -976,13 +984,13 @@ function renderFlow(){
 function setQty(n){
   S.qty = Math.max(1, Math.min(20,n));
   const it = CATALOG.find(i=>itemKey(i)===S.item);
-  if(it){ const f=S.cart.find(i=>i.key===itemKey(it)); if(f) f.qty=S.qty; }
+  if(it){ const f=S.cart.find(i=>i.key===itemKey(it)); if(f){ f.qty=S.qty; saveCart(); } }
   syncChrome(); renderFlow();
 }
 function ensureInCart(it){
   const k=itemKey(it);
   let f=S.cart.find(i=>i.key===k);
-  if(!f){ f={key:k, title:it.title, it:it, price:priceOf(it), qty:S.qty||1}; S.cart.push(f); }
+  if(!f){ f={key:k, title:it.title, it:it, price:priceOf(it), qty:S.qty||1}; S.cart.push(f); saveCart(); }
   return f;
 }
 function moreBooks(){
@@ -998,7 +1006,7 @@ function addToCart(silent){
     S.cart.push({key:itemKey(it), title:it.title, it:it, price:priceOf(it), qty:S.qty});
     if(!silent) toast('تم إضافة الكتاب إلى السلة', true);
   }
-  syncChrome(); renderFlow();
+  saveCart(); syncChrome(); renderFlow();
 }
 function buyNow(){ addToCart(true); S.qty=1; nav('cart'); }
 
@@ -1017,8 +1025,8 @@ function renderShelf(){
 }
 
 /* ---------- cart ---------- */
-function chQty(i,d){ const it=S.cart[i]; if(!it) return; it.qty=Math.max(1,Math.min(20,it.qty+d)); renderCart(); syncChrome(); }
-function rmItem(i){ S.cart.splice(i,1); renderCart(); syncChrome(); toast('تم حذف الكتاب من السلة'); }
+function chQty(i,d){ const it=S.cart[i]; if(!it) return; it.qty=Math.max(1,Math.min(20,it.qty+d)); saveCart(); renderCart(); syncChrome(); }
+function rmItem(i){ S.cart.splice(i,1); saveCart(); renderCart(); syncChrome(); toast('تم حذف الكتاب من السلة'); }
 function setPay(id){ S.pay=id; renderCart(); }
 function onField(k,v){ S.customer[k]=v; }
 function renderCart(){
@@ -1168,7 +1176,7 @@ function renderDone(){
   </div>`;
 }
 function startOver(){
-  S.cart=[]; S.grade=null; S.series=null; S.subject=null; S.item=null; S.qty=1;
+  S.cart=[]; saveCart(); S.grade=null; S.series=null; S.subject=null; S.item=null; S.qty=1;
   S.customer={name:'',phone:'',gov:'',addr:'',notes:''}; S.pay='cod';
   nav('home');
 }
@@ -1214,6 +1222,7 @@ document.querySelectorAll('nav.main button').forEach(function(b){
   };
 });
 try{ setTheme(localStorage.getItem('aw_theme')||'light'); }catch(e){ setTheme('light'); }
+loadCart();
 renderAll();
 if(typeof renderShelf==='function') renderShelf();
 
@@ -1342,6 +1351,7 @@ async function loadRemoteData(){
 loadRemoteData().then(ok=>{
   if(!ok) return;
   try{
+    loadCart();
     if(S.view==='home') renderHome();
     else if(S.view==='flow') renderFlow();
     else if(S.view==='cart') renderCart();
