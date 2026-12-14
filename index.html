@@ -272,6 +272,9 @@ html[data-theme="dark"] .strip{background:#000}
 .feats li{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:#3b3b3b}
 .feats svg{flex:0 0 17px;width:17px;height:17px;color:var(--green);margin-top:3px}
 .buyrow{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.buyrow .stepper{flex:0 0 auto}
+.buyrow .btn-green{flex:1 1 120px;padding-left:14px;padding-right:14px}
+.buyrow .buyfull{flex:1 1 100%}
 .stepper{display:inline-flex;align-items:center;border:1.5px solid #dedbd7;border-radius:13px;overflow:hidden;background:#fff}
 .stepper button{width:42px;height:46px;font-size:19px;font-weight:700}
 .stepper button:hover{background:var(--soft)}
@@ -385,6 +388,11 @@ footer .note{border-top:1px solid var(--line);margin-top:22px;padding-top:13px;f
   transition:opacity .22s ease,transform .22s ease;max-width:92%}
 .toast div.show{opacity:1;transform:none}
 .toast svg{width:16px;height:16px;color:#8fe08a;flex:0 0 16px}
+.toast .tact{pointer-events:auto;flex:0 0 auto;margin-inline-start:2px;background:rgba(255,255,255,.16);
+  border:0;border-radius:9px;color:#fff;font:inherit;font-weight:800;font-size:12.5px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.toast .tact:hover{background:rgba(255,255,255,.3)}
+.incart .linkcart{background:none;border:0;padding:0;margin-inline-start:8px;color:var(--green);font:inherit;
+  font-weight:800;font-size:12.5px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 
 @media(max-width:430px){
   .brand b{font-size:14px}
@@ -743,10 +751,15 @@ const ICON = {
   truck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7" cy="18.5" r="1.6"/><circle cx="17.5" cy="18.5" r="1.6"/></svg>',
   book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h7v15H4z"/><path d="M13 5h7v15h-7z"/></svg>'
 };
-function toast(msg){
-  const t=$('#toastInner'); t.innerHTML = ICON.check+'<span>'+esc(msg)+'</span>'; t.classList.add('show');
-  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2400);
+function toast(msg, cartLink){
+  const t=$('#toastInner');
+  t.innerHTML = ICON.check+'<span>'+esc(msg)+'</span>'
+    + (cartLink ? '<button class="tact" onclick="toastGoCart()">اذهب للسلة ›</button>' : '');
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t=setTimeout(()=>t.classList.remove('show'), cartLink?5200:2400);
 }
+function toastGoCart(){ clearTimeout(toast._t); $('#toastInner').classList.remove('show'); nav('cart'); }
 
 /* ---------- data queries ---------- */
 const itemsByGrade = g => CATALOG.filter(i=>i.g===g);
@@ -928,7 +941,7 @@ function renderFlow(){
   /* 5) product */
   const it = CATALOG.find(i=>itemKey(i)===S.item);
   if(!it){ S.item=null; renderFlow(); return; }
-  const inCart = ensureInCart(it);
+  const inCart = S.cart.find(i=>i.key===itemKey(it));
   const s = seriesOf(it.s);
   body.innerHTML = crumb + phead('الكتاب', s.name + ' · ' + gName(it.g), 4)
     + `<div class="prod">
@@ -951,10 +964,10 @@ function renderFlow(){
           </ul>
           <div class="buyrow">
             <div class="stepper"><button onclick="setQty(${S.qty-1})">−</button><span class="v">${S.qty}</span><button onclick="setQty(${S.qty+1})">+</button></div>
-            <button class="btn btn-green" onclick="nav('cart')">${ICON.cart} اذهب للسلة</button>
-            <button class="btn btn-red" onclick="buyNow()">شراء الآن</button>
+            <button class="btn btn-green" onclick="addToCart()">${ICON.cart} أضف للسلة</button>
+            <button class="btn btn-red buyfull" onclick="buyNow()">شراء الآن</button>
           </div>
-          ${inCart?`<div class="incart">${ICON.check} الكتاب في السلة — الكمية ${inCart.qty}</div>`:''}
+          ${inCart?`<div class="incart">${ICON.check}<span>الكتاب في السلة — الكمية ${inCart.qty}</span><button class="linkcart" onclick="nav('cart')">اذهب للسلة ›</button></div>`:''}
           <div class="divider"></div>
           <div class="metaline">${ICON.truck}<span>توصيل خلال يومين إلى ٤ أيام عمل لكل المحافظات</span></div>
         </div>
@@ -983,7 +996,7 @@ function addToCart(silent){
   if(found){ found.qty = Math.min(20, found.qty + S.qty); if(!silent) toast('الكتاب في السلة بالفعل — زودنا الكمية'); }
   else {
     S.cart.push({key:itemKey(it), title:it.title, it:it, price:priceOf(it), qty:S.qty});
-    if(!silent) toast('تم إضافة الكتاب إلى السلة');
+    if(!silent) toast('تم إضافة الكتاب إلى السلة', true);
   }
   syncChrome(); renderFlow();
 }
