@@ -39,6 +39,11 @@ input[type=file]{padding:8px;font-size:12.5px;background:#fbfaf9}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .hint{font-size:11.5px;color:#9a9793;margin-top:5px;line-height:1.6}
+.seedrow{display:flex;align-items:center;gap:9px;font-weight:700;color:var(--black)}
+.spin{width:15px;height:15px;flex:0 0 15px;border:2.5px solid #e2ded9;border-top-color:var(--red,#d21c1c);border-radius:50%;display:inline-block;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.seedbar{height:7px;border-radius:5px;background:#ece8e3;margin-top:9px;overflow:hidden}
+.seedbar i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#d21c1c,#e8623c);transition:width .35s ease}
 .cos{display:flex;flex-direction:column;gap:10px}
 .co{border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:flex;align-items:center;gap:11px;cursor:pointer;background:#fff;transition:.15s}
 .co:hover{border-color:#d9d5d1}
@@ -62,7 +67,10 @@ input[type=file]{padding:8px;font-size:12.5px;background:#fbfaf9}
 .foot b{color:#4d4a47}
 .modal{position:fixed;inset:0;background:rgba(20,20,20,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
 .modal.on{display:flex}
-.modal .box{background:#fff;border-radius:16px;max-width:520px;width:100%;padding:18px;max-height:90vh;overflow:auto}
+.modal .box{position:relative;background:#fff;border-radius:16px;max-width:520px;width:100%;padding:18px;max-height:90vh;overflow:auto}
+.modal .mx{position:absolute;top:10px;inset-inline-end:10px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);
+  background:#fff;color:#6d6a67;font-size:20px;line-height:1;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+.modal .mx:hover{background:#f3f0ed;color:#141414}
 .modal h3{font-size:16px;font-weight:800;margin-bottom:4px}
 .modal .acts{display:flex;gap:8px;margin-top:16px}
 .modal .acts .btn{flex:1;justify-content:center}
@@ -137,7 +145,7 @@ input[type=file]{padding:8px;font-size:12.5px;background:#fbfaf9}
 <div class="tabs" id="tabs" style="display:none">
   <button data-tab="catalog" class="on" onclick="showTab('catalog')">الشركات والمواد</button>
   <button data-tab="home" onclick="showTab('home')">الرئيسية</button>
-  <button data-tab="orders" onclick="showTab('orders')">الطلبات <span class="bdg" id="ordBadge" style="display:none">0</span></button>
+  <button data-tab="orders" onclick="showTab('orders')">الطلبات</button>
   <button data-tab="delivery" onclick="showTab('delivery')">التوصيل</button>
   <button data-tab="contact" onclick="showTab('contact')">التواصل</button>
 </div>
@@ -159,7 +167,10 @@ input[type=file]{padding:8px;font-size:12.5px;background:#fbfaf9}
           <div class="cos" id="coList"></div>
           <button class="btn primary" style="width:100%;justify-content:center;margin-top:12px" onclick="openCompany()">+ إضافة شركة</button>
           <input type="file" id="logoPick" accept="image/*" hidden onchange="quickLogo(this)">
-          <div class="hint" id="seedStatus" style="display:none;margin-top:10px">بنجهّز بيانات المكتبة أول مرة — ممكن تاخد نص دقيقة، وسيب الصفحة مفتوحة.</div>
+          <div class="hint" id="seedStatus" style="display:none;margin-top:10px">
+            <div class="seedrow"><span class="spin"></span><span id="seedMsg">بنجهّز بيانات المكتبة أول مرة — ممكن تاخد دقيقة، سيب الصفحة مفتوحة.</span></div>
+            <div class="seedbar"><i id="seedFill"></i></div>
+          </div>
         </div>
       </div>
       <div>
@@ -203,7 +214,7 @@ input[type=file]{padding:8px;font-size:12.5px;background:#fbfaf9}
   <section class="sect" id="s-orders">
     <div class="hero">
       <h2>الطلبات</h2>
-      <p>كل طلب بيتعمل من الموقع بيظهر هنا لوحده — ببيانات العميل والمنتجات والإجمالي. غيّر حالة الطلب من القايمة، أو كلّم العميل على واتساب بضغطة.</p>
+      <p>كل طلب بيتعمل من الموقع بيظهر هنا لوحده — ببيانات العميل والمنتجات والإجمالي. تقدر تكلّم العميل على واتساب بضغطة.</p>
     </div>
     <div class="card">
       <h3><span class="dot"></span> آخر الطلبات <span class="pill" id="ordCount">0</span></h3>
@@ -268,6 +279,7 @@ input[type=file]{padding:8px;font-size:12.5px;background:#fbfaf9}
 </div></div>
 
 <div class="modal" id="mCo"><div class="box">
+  <button class="mx" onclick="closeModal('mCo')" aria-label="إغلاق" title="إغلاق">×</button>
   <h3 id="coTitle">إضافة شركة</h3>
   <p class="hint" style="margin-top:0">اسم الشركة زي ما هيظهر للعميل، وصورة اللوجو (PNG بخلفية شفافة أفضل).</p>
   <label>اسم الشركة</label>
@@ -286,6 +298,7 @@ input[type=file]{padding:8px;font-size:12.5px;background:#fbfaf9}
 </div></div>
 
 <div class="modal" id="mMat"><div class="box">
+  <button class="mx" onclick="closeModal('mMat')" aria-label="إغلاق" title="إغلاق">×</button>
   <h3 id="matTitle">إضافة مادة</h3>
   <p class="hint" style="margin-top:0">المادة = كتاب أو مجموعة كتب بتتباع للعميل.</p>
   <label>اسم المادة</label>
@@ -335,7 +348,6 @@ const SUBJECTS=[['arabic','اللغة العربية'],['english','اللغة ا
  ['multi','متعدد التخصصات'],['lang','لغة أجنبية']];
 const COLORS=['#d21c1c','#1f6b1a','#141414','#1d3557','#7c3aed','#0f766e','#b45309'];
 const GOVS=['القاهرة','الجيزة','الإسكندرية','الدقهلية','الشرقية','المنوفية','القليوبية','البحيرة','الغربية','بورسعيد','دمياط','الإسماعيلية','السويس','كفر الشيخ','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح','شمال سيناء','جنوب سيناء'];
-const STATUS=[['new','جديد'],['confirmed','تم التأكيد'],['shipped','اتشحن'],['done','تم التسليم'],['canceled','ملغي']];
 
 let auth=null, db=null, unsubOrders=null;
 let D={companies:[],materials:[],orders:[]};
@@ -344,7 +356,30 @@ let DV={govs:{},default:40,freeFrom:600}, CT={}, HM={};
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),2600); }
-function closeModal(id){ document.getElementById(id).classList.remove('on'); }
+let _openModal=null;
+function openModal(id){
+  const el=document.getElementById(id); if(!el) return;
+  el.classList.add('on');
+  _openModal=id;
+  try{ history.pushState({modal:id}, ''); }catch(e){}
+}
+function closeModal(id, fromPop){
+  const el=document.getElementById(id); if(el) el.classList.remove('on');
+  if(fromPop){ if(_openModal===id) _openModal=null; return; }
+  const was=_openModal;
+  _openModal=null;
+  if(was===id){ try{ history.back(); }catch(e){} }   /* نشيل حالة الفتح من التاريخ */
+}
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape' && _openModal){ closeModal(_openModal); }
+});
+window.addEventListener('popstate', function(){
+  /* زرار الرجوع يقفل النافذة المفتوحة ويفضل في نفس التاب */
+  if(_openModal){
+    const id=_openModal; _openModal=null;
+    const el=document.getElementById(id); if(el) el.classList.remove('on');
+  }
+});
 function cfgReady(){
   return !!(CFG && CFG.apiKey && CFG.projectId
     && String(CFG.apiKey).indexOf('PUT_')!==0
@@ -360,23 +395,30 @@ function showTab(t){
   window.scrollTo({top:0});
 }
 
-function render(){
+let SEEDING=false;
+function renderCompanies(){
   const list=document.getElementById('coList');
-  if(!D.companies.length){ list.innerHTML='<div class="empty">مفيش شركات لسه — ابدأ بـ «إضافة شركة».</div>'; }
-  else{
+  if(!list) return;
+  if(!D.companies.length){
+    list.innerHTML = SEEDING
+      ? '<div class="empty"><span class="spin"></span> بنجهّز الشركات… هتظهر هنا واحدة واحدة</div>'
+      : '<div class="empty">مفيش شركات لسه — ابدأ بـ «إضافة شركة».</div>';
+    return;
+  }
     list.innerHTML=D.companies.map(c=>{
       const n=D.materials.filter(m=>m.company===c.id).length;
       return `<div class="co ${sel===c.id?'on':''}" onclick="selectCompany('${c.id}')">
         ${c.logo?`<img class="lg" src="${c.logo}" alt="">`:`<div class="lg" style="display:flex;align-items:center;justify-content:center;font-weight:800;color:#b8b3ae">${esc((c.name||'?').slice(0,1))}</div>`}
         <div><div class="nm">${esc(c.name)}</div><div class="ct">${n} مادة</div></div>
         <div style="margin-inline-start:auto;display:flex;gap:6px">
-          <button class="btn sm" onclick="event.stopPropagation();pickLogo('${c.id}')">تغيير الصورة</button>
           <button class="btn sm" onclick="event.stopPropagation();openCompany('${c.id}')">تعديل</button>
           <button class="btn sm red" onclick="event.stopPropagation();delCompany('${c.id}')">حذف</button>
         </div>
       </div>`;
     }).join('');
-  }
+}
+function render(){
+  renderCompanies();
   const body=document.getElementById('matsBody');
   const title=document.getElementById('matsTitle');
   if(!sel){ title.textContent='المواد'; body.innerHTML='<div class="empty">اختار شركة الأول، وبعدها ضيف موادها.</div>'; return; }
@@ -433,7 +475,7 @@ function openCompany(id){
   tmpImg.co=editCo?editCo.logo:null;
   const prev=document.getElementById('coPrev');
   if(tmpImg.co){ prev.src=tmpImg.co; prev.style.display='block'; } else { prev.removeAttribute('src'); prev.style.display='none'; }
-  document.getElementById('mCo').classList.add('on');
+  openModal('mCo');
 }
 async function saveCompany(){
   const name=document.getElementById('coName').value.trim();
@@ -491,7 +533,7 @@ function openMaterial(id, stage, grade){
   tmpImg.mat=editMat?editMat.cover:null;
   const prev=document.getElementById('matPrev');
   if(tmpImg.mat){ prev.src=tmpImg.mat; prev.style.display='block'; } else { prev.removeAttribute('src'); prev.style.display='none'; }
-  document.getElementById('mMat').classList.add('on');
+  openModal('mMat');
 }
 async function saveMaterial(){
   const name=document.getElementById('matName').value.trim();
@@ -516,25 +558,57 @@ async function delMaterial(id){
   }catch(e){ toast('مشكلة في الحذف: '+e.message); }
 }
 
-function showSeedStatus(on, msg){
+function showSeedStatus(on, msg, pct){
+  SEEDING=!!on;
   const el=document.getElementById('seedStatus');
-  if(!el) return;
-  if(msg) el.textContent=msg;
-  el.style.display=on?'block':'none';
+  if(el){
+    if(msg){ const m=document.getElementById('seedMsg'); if(m) m.textContent=msg; }
+    const f=document.getElementById('seedFill');
+    if(f) f.style.width=Math.max(0,Math.min(100,Number(pct)||0))+'%';
+    el.style.display=on?'block':'none';
+  }
+  renderCompanies();
+}
+const _sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function _getMeta(){
+  try{ const m=await db.collection('settings').doc('meta').get(); return m.exists?(m.data()||{}):null; }catch(e){ return null; }
 }
 async function autoSeedIfEmpty(){
-  let meta=null;
-  try{ const m=await db.collection('settings').doc('meta').get(); if(m.exists) meta=m.data()||{}; }catch(e){}
-  if(meta && meta.seeded) return false;
+  let meta=await _getMeta();
+  if(meta && meta.seeded) return false;                     /* اتعملت مرة واحدة خلاص */
+  if(meta && meta.startedAt && (Date.now()-Number(meta.startedAt))<120000){
+    /* تاب تاني بيكمّل التحميل دلوقتي — نستنى ونحدّث القائمة بدل ما نبدأ من الأول */
+    showSeedStatus(true,'التحميل شغال في تاب تاني للوحة — بنستنى يخلص…',0);
+    for(let i=0;i<12;i++){
+      await _sleep(8000);
+      meta=await _getMeta();
+      await loadCatalog(); renderCompanies();
+      if(meta && meta.seeded){ showSeedStatus(false); render(); return true; }
+    }
+    showSeedStatus(false);
+    return true;
+  }
   const cos=(window.SEED_DATA&&window.SEED_DATA.companies)||[];
   const mats=(window.SEED_DATA&&window.SEED_DATA.materials)||[];
   if(!cos.length) return false;
   const byName={};
   D.companies.forEach(function(c){ byName[(c.name||'').trim()]=c.id; });
   const need=cos.some(function(c){ return !byName[(c.name||'').trim()]; }) || D.materials.length===0;
-  if(!need && meta && meta.seeded) return false;
-  showSeedStatus(true,'بنجهّز بيانات المكتبة أول مرة — ممكن تاخد دقيقة، سيب الصفحة مفتوحة.');
-  let wrote=0, n=0;
+  if(!need){
+    /* البيانات كاملة — نسجّل إن التحميل خلص خلاص عشان مايتكررش كل فتحة */
+    try{ await db.collection('settings').doc('meta').set({seeded:true, doneAt: Date.now(),
+      companies: D.companies.length, materials: D.materials.length}, {merge:true}); }catch(e){}
+    return false;
+  }
+  try{ await db.collection('settings').doc('meta').set({startedAt: Date.now()}, {merge:true}); }catch(e){}
+  const total=cos.length+mats.length;
+  let step=0, wrote=0;
+  function tick(msg){
+    step++;
+    const pct=Math.round(Math.min(step,total)/Math.max(1,total)*100);
+    showSeedStatus(true, msg+' — '+Math.min(step,total)+' من '+total, pct);
+  }
+  showSeedStatus(true,'بنجهّز بيانات المكتبة… الشركات بتظهر هنا واحدة واحدة',0);
   try{
     for(let i=0;i<cos.length;i++){
       const c=cos[i];
@@ -546,7 +620,11 @@ async function autoSeedIfEmpty(){
           cid=ref.id;
           await ref.set({name:nm, logo:c.logo||null, color:c.color||'#141414', order:c.order||i+1});
           byName[nm]=cid; wrote++;
+          D.companies.push({id:cid, name:nm, logo:c.logo||null, color:c.color||'#141414', order:c.order||i+1});
+          D.companies.sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0));
+          renderCompanies();
         }
+        tick('ضفنا شركة '+nm);
         const have={};
         try{
           const ms=await db.collection('companies').doc(cid).collection('materials').get();
@@ -555,20 +633,25 @@ async function autoSeedIfEmpty(){
         const mine=mats.filter(function(m){ return (m.company||'').trim()===nm; });
         for(let k=0;k<mine.length;k++){
           const m=mine[k];
-          if(have[(m.name||'').trim()]) continue;
-          await db.collection('companies').doc(cid).collection('materials').doc().set({
+          if(have[(m.name||'').trim()]){ tick('بنجهّز '+nm); continue; }
+          const ref=db.collection('companies').doc(cid).collection('materials').doc();
+          await ref.set({
             name:m.name, stage:m.stage, grade:m.grade, subject:m.subject, term:m.term||1,
             price:Number(m.price)||0, cover:m.cover||null, order:m.order||k+1
           });
+          D.materials.push({id:ref.id, company:cid, name:m.name, stage:m.stage, grade:m.grade,
+            subject:m.subject, term:m.term||1, price:Number(m.price)||0, cover:m.cover||null});
           wrote++;
-          n++;
-          if(n%10===0) showSeedStatus(true,'بنجهّز بيانات المكتبة... ('+nm+' — '+n+' مادة)');
+          tick('بنضيف مواد '+nm);
+          if(step%8===0){ renderCompanies(); if(sel===cid) render(); }
         }
       }catch(e){ /* كمّل باقي الشركات */ }
     }
-    try{ await db.collection('settings').doc('meta').set({seeded:true}, {merge:true}); }catch(e){}
+    try{ await db.collection('settings').doc('meta').set({seeded:true, doneAt: Date.now(),
+      companies: D.companies.length, materials: D.materials.length}, {merge:true}); }catch(e){}
   } finally {
     showSeedStatus(false);
+    render();
   }
   return wrote>0;
 }
@@ -580,22 +663,19 @@ function ordDate(o){
   const p=n=>String(n).padStart(2,'0');
   return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' — '+p(d.getHours())+':'+p(d.getMinutes());
 }
-function stName(k){ const s=STATUS.find(x=>x[0]===(k||'new')); return s?s[1]:'جديد'; }
 function renderOrders(){
   const box=document.getElementById('ordList');
   document.getElementById('ordCount').textContent=D.orders.length;
-  const badge=document.getElementById('ordBadge');
-  const fresh=D.orders.filter(o=>(o.status||'new')==='new').length;
-  badge.textContent=fresh; badge.style.display=fresh?'inline-flex':'none';
   if(!D.orders.length){ box.innerHTML='<div class="empty">مفيش طلبات لسه — أول ما حد يطلب من الموقع هتلاقيه هنا.</div>'; return; }
   box.innerHTML=D.orders.map(o=>{
-    const items=(o.items||[]).map(i=>'• '+esc(i.title)+' × '+i.qty+' — '+(Number(i.price)*Number(i.qty)).toLocaleString('en-US')+' ج.م').join('<br>');
-    const opts=STATUS.map(s=>`<option value="${s[0]}" ${(o.status||'new')===s[0]?'selected':''}>${s[1]}</option>`).join('');
+    const items=(o.items||[]).map(function(i){
+      const nm=esc(i.title)+(i.series?' — '+esc(i.series):'');
+      return '• '+nm+' × '+i.qty+' — '+(Number(i.price)*Number(i.qty)).toLocaleString('en-US')+' ج.م';
+    }).join('<br>');
     const wa=String(o.phone||'').replace(/[^0-9]/g,'');
     return `<div class="ord">
       <div class="oh">
         <b>${esc(o.name||'—')}</b>
-        <span class="st ${esc(o.status||'new')}">${stName(o.status)}</span>
         <span class="pr">${Number(o.total||0).toLocaleString('en-US')} ج.م</span>
       </div>
       <div class="om">${ordDate(o)} · ${esc(o.gov||'—')} · ${esc(o.phone||'')} · ${esc(o.payName||'')}</div>
@@ -603,16 +683,11 @@ function renderOrders(){
         <div style="margin-top:6px;color:#6d6a67">التوصيل: ${Number(o.delivery||0)} ج.م — العنوان: ${esc(o.addr||'—')}${o.notes?'<br>ملاحظات: '+esc(o.notes):''}</div>
       </div>
       <div class="oa">
-        <select onchange="setStatus('${o.id}',this.value)">${opts}</select>
         ${wa?`<a class="btn sm" href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب العميل</a>`:''}
         <button class="btn sm red" onclick="delOrder('${o.id}')">حذف</button>
       </div>
     </div>`;
   }).join('');
-}
-async function setStatus(id,v){
-  try{ await db.collection('orders').doc(id).set({status:v},{merge:true}); toast('اتغيرت حالة الطلب'); }
-  catch(e){ toast('مشكلة: '+e.message); }
 }
 async function delOrder(id){
   if(!confirm('تحذف الطلب ده؟')) return;
@@ -802,6 +877,7 @@ async function loadSettings(){
 }
 async function loadAll(){
   await loadCatalog();
+  renderCompanies();          /* الشركات تظهر فورًا قبل أي تحميل */
   let did=false;
   try{ did=await autoSeedIfEmpty(); }catch(e){}
   if(did) await loadCatalog();
