@@ -178,6 +178,25 @@ nav.main button:hover:after{transform:scaleX(1)}
 .social a{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;color:#3b3b3b;background:#fff;transition:.15s}
 .social a:hover{border-color:var(--red);color:var(--red)}
 .social svg{width:18px;height:18px}
+.themebtn{width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:#fff;display:inline-flex;align-items:center;justify-content:center;color:#3b3b3b;flex:0 0 auto;margin-inline-start:auto}
+.themebtn svg{width:18px;height:18px}
+html[data-theme="dark"]{--ink:#efedea;--black:#0a0a0a;--white:#121212;--line:#2a2826;--line2:#232120;--soft:#1b1917;--muted:#a09c98}
+html[data-theme="dark"] body{background:#121212;color:#efedea}
+html[data-theme="dark"] header.site{background:rgba(18,18,18,.95);border-color:#2a2826}
+html[data-theme="dark"] .hero{background:#121212}
+html[data-theme="dark"] .themebtn{background:#1b1917;color:#efedea;border-color:#2f2c2a}
+html[data-theme="dark"] .box,html[data-theme="dark"] .card,html[data-theme="dark"] .stagecard,html[data-theme="dark"] .grow,html[data-theme="dark"] .scard,html[data-theme="dark"] .brow,html[data-theme="dark"] .gcard,html[data-theme="dark"] .fchip,html[data-theme="dark"] .payopt,html[data-theme="dark"] .kicker,html[data-theme="dark"] .badges div,html[data-theme="dark"] .promo,html[data-theme="dark"] .coverbox,html[data-theme="dark"] .slogo,html[data-theme="dark"] .incart,html[data-theme="dark"] .sumrow,html[data-theme="dark"] .stepper{background:#1b1917;border-color:#2f2c2a;color:#efedea}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#1b1917;color:#efedea;border-color:#2f2c2a}
+html[data-theme="dark"] footer.site{background:#0f0f0f;border-color:#2a2826}
+html[data-theme="dark"] .bkimg{background:#1b1917}
+html[data-theme="dark"] .note{color:#8f8b87}
+html[data-theme="dark"] .social a{background:#1b1917;border-color:#2f2c2a;color:#efedea}
+html[data-theme="dark"] .brand b,html[data-theme="dark"] .hero h1,html[data-theme="dark"] .phead h2,html[data-theme="dark"] .box h3,html[data-theme="dark"] .stagecard b,html[data-theme="dark"] .scard b,html[data-theme="dark"] .brow b,html[data-theme="dark"] .grow .lb,html[data-theme="dark"] .card h3,html[data-theme="dark"] h4,html[data-theme="dark"] .foot b,html[data-theme="dark"] .mat .t{color:#f1efec}
+html[data-theme="dark"] .hero h1 em{color:var(--red)}
+html[data-theme="dark"] .brand small,html[data-theme="dark"] .hero p.lead,html[data-theme="dark"] .sub,html[data-theme="dark"] .note,html[data-theme="dark"] .hint,html[data-theme="dark"] .brow .tx span,html[data-theme="dark"] .grow .cnt{color:#a8a4a0}
+html[data-theme="dark"] .strip{background:#000}
+.shelf.oneimg{display:flex;align-items:center;justify-content:center}
+.shelf.oneimg img{max-height:100%;max-width:100%;object-fit:contain;border-radius:12px;transform:none}
 </style>
 <style>
 /* ---------- flow pages ---------- */
@@ -449,9 +468,9 @@ footer .note{border-top:1px solid var(--line);margin-top:22px;padding-top:13px;f
 .bkimg{display:flex;align-items:center;justify-content:center;background:#fff;border-radius:6px;width:100%}
 .bkimg img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(20,20,20,.16))}
 .bkimg.sm{width:58px;height:76px}
-.bkimg.sm img{transform:rotate(-3deg) scale(.95);transition:transform .25s ease}
-.bkimg.sm:hover img{transform:rotate(0) scale(1)}
-.bkimg.lg img{transform:rotate(-2deg)}
+.bkimg.sm img{transform:none}
+
+.bkimg.lg img{transform:none}
 .bkimg.lg{width:100%;max-width:260px;height:330px}
 .bkimg.lg img{filter:drop-shadow(0 22px 30px rgba(20,20,20,.20))}
 </style>
@@ -477,6 +496,7 @@ footer .note{border-top:1px solid var(--line);margin-top:22px;padding-top:13px;f
       <button data-nav="how">طريقة الطلب</button>
       <button data-nav="contact">تواصل</button>
     </nav>
+    <button class="themebtn" id="themeBtn" onclick="toggleTheme()" aria-label="تبديل الوضع الليلي"></button>
     <button class="cartpill" id="cartBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2.5 3h2.2l2.4 11.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L21 7H6"/></svg>
       <span>السلة</span><span class="n" id="cartCount">0</span>
@@ -492,15 +512,15 @@ footer .note{border-top:1px solid var(--line);margin-top:22px;padding-top:13px;f
         <div class="promo">
           <div class="shelf" id="shelf"></div>
           <div class="promo-tx">
-            <b>ترقبوا كتب الترم <em>الثاني</em></b>
-            <div class="yr"><i></i> للعام الدراسي 2027</div>
+            <b id="promoTitle">ترقبوا كتب الترم <em>الثاني</em></b>
+            <div class="yr" id="promoSub"><i></i> للعام الدراسي 2027</div>
           </div>
         </div>
         <div class="grid">
           <div>
             <span class="kicker"><i></i> كتب خارجية · كل الصفوف والسلاسل</span>
-            <h1>كتاب أولادك <em>الصح</em><br>لعام 2027</h1>
-            <p class="lead">كتب العام الدراسي 2027 لكل الصفوف. اختار صفك، بعدها السلسلة والمادة — وكتابك لحد باب بيتك.</p>
+            <h1 id="heroTitle">كتاب أولادك <em>الصح</em><br>لعام 2027</h1>
+            <p class="lead" id="heroSub">كتب العام الدراسي 2027 لكل الصفوف. اختار صفك، بعدها السلسلة والمادة — وكتابك لحد باب بيتك.</p>
             <div class="badges">
               <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7" cy="18.5" r="1.6"/><circle cx="17.5" cy="18.5" r="1.6"/></svg> توصيل لكل المحافظات</div>
               <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M2.5 10.5h19"/></svg> عند الاستلام أو إنستاباي أو محفظة إلكترونية</div>
@@ -766,7 +786,7 @@ function syncChrome(){
   if(n>0 && S.view!=='cart' && S.view!=='done'){
     bar.classList.remove('hidden');
     bar.innerHTML = '<div class="tx"><b>السلة ('+n+') — '+money(t.grand)+'</b>'+(t.free?'التوصيل مجاني':'+ '+money(CONFIG.deliveryFee)+' توصيل')+'</div>'
-      + '<button class="btn btn-red" onclick="nav(\'cart\')">روح للسلة</button>';
+      + '<button class="btn btn-red" onclick="nav(\'cart\')">اذهب للسلة</button>';
     document.body.style.paddingBottom='78px';
   } else { bar.classList.add('hidden'); bar.innerHTML=''; document.body.style.paddingBottom=''; }
 }
@@ -820,7 +840,13 @@ function openSeries(slug, grade){
 function pickSeries(name){ S.series=name; S.subject=null; S.item=null; nav('flow'); }
 function pickSubject(k){ S.subject=k; S.item=null; nav('flow'); }
 function clearSubject(){ S.subject=null; S.item=null; nav('flow'); }
-function pickItem(key){ S.item=key; S.qty=1; nav('flow'); }
+function pickItem(key){
+  S.item=key;
+  const it=CATALOG.find(i=>itemKey(i)===key);
+  const f=it?S.cart.find(i=>i.key===key):null;
+  S.qty=f?f.qty:1;
+  nav('flow');
+}
 function goHome(){ S.grade=null; S.series=null; S.subject=null; S.item=null; nav('home'); }
 
 function crumbHTML(){
@@ -902,7 +928,7 @@ function renderFlow(){
   /* 5) product */
   const it = CATALOG.find(i=>itemKey(i)===S.item);
   if(!it){ S.item=null; renderFlow(); return; }
-  const inCart = S.cart.find(i=>i.key===itemKey(it));
+  const inCart = ensureInCart(it);
   const s = seriesOf(it.s);
   body.innerHTML = crumb + phead('الكتاب', s.name + ' · ' + gName(it.g), 4)
     + `<div class="prod">
@@ -925,16 +951,32 @@ function renderFlow(){
           </ul>
           <div class="buyrow">
             <div class="stepper"><button onclick="setQty(${S.qty-1})">−</button><span class="v">${S.qty}</span><button onclick="setQty(${S.qty+1})">+</button></div>
-            <button class="btn btn-green" onclick="addToCart()">${ICON.cart} أضف للسلة</button>
+            <button class="btn btn-green" onclick="nav('cart')">${ICON.cart} اذهب للسلة</button>
             <button class="btn btn-red" onclick="buyNow()">شراء الآن</button>
           </div>
-          ${inCart?`<div class="incart">${ICON.check} موجود في السلة — الكمية ${inCart.qty}</div>`:''}
+          ${inCart?`<div class="incart">${ICON.check} الكتاب في السلة — الكمية ${inCart.qty}</div>`:''}
           <div class="divider"></div>
-          <div class="metaline">${ICON.truck}<span>توصيل ٢–٤ أيام عمل لكل المحافظات — والدفع عند الاستلام متاح.</span></div>
+          <div class="metaline">${ICON.truck}<span>توصيل خلال يومين إلى ٤ أيام عمل لكل المحافظات</span></div>
         </div>
       </div>`;
 }
-function setQty(n){ S.qty = Math.max(1, Math.min(20,n)); renderFlow(); }
+function setQty(n){
+  S.qty = Math.max(1, Math.min(20,n));
+  const it = CATALOG.find(i=>itemKey(i)===S.item);
+  if(it){ const f=S.cart.find(i=>i.key===itemKey(it)); if(f) f.qty=S.qty; }
+  syncChrome(); renderFlow();
+}
+function ensureInCart(it){
+  const k=itemKey(it);
+  let f=S.cart.find(i=>i.key===k);
+  if(!f){ f={key:k, title:it.title, it:it, price:priceOf(it), qty:S.qty||1}; S.cart.push(f); }
+  return f;
+}
+function moreBooks(){
+  S.grade=null; S.series=null; S.subject=null; S.item=null;
+  nav('home');
+  setTimeout(function(){ const el=document.getElementById('grades'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); },140);
+}
 function addToCart(silent){
   const it = CATALOG.find(i=>itemKey(i)===S.item); if(!it) return;
   const found = S.cart.find(i=>i.key===itemKey(it));
@@ -1004,7 +1046,8 @@ function renderCart(){
     </div>
   <div class="cartgrid">
     <div>
-      <div class="box"><h3><span class="dot"></span> منتجاتك</h3>${items}</div>
+      <div class="box"><h3><span class="dot"></span> منتجاتك</h3>${items}
+        <button class="btn btn-ghost btn-block" style="margin-top:12px" onclick="moreBooks()">+ إضافة كتب أخرى</button></div>
       <div class="box soft" style="margin-top:14px">
         <h3><span class="dot"></span> ملخص الطلب</h3>
         <div class="sumrow"><span>المجموع الفرعي</span><span>${money(t.sub)}</span></div>
@@ -1060,7 +1103,7 @@ function orderMessage(){
   L.push('طلب جديد 🛒'); L.push(CONFIG.storeName); L.push('');
   S.cart.forEach(function(i,k){
     L.push((k+1)+') '+i.title);
-    L.push('   '+gName(i.it.g)+' — الترم '+(i.it.term===2?'الثاني':'الأول')+' — الكمية '+i.qty+' × '+money(i.price)+' = '+money(i.price*i.qty));
+    L.push('   '+i.it.s+' — '+gName(i.it.g)+' — الترم '+(i.it.term===2?'الثاني':'الأول')+' — الكمية '+i.qty+' × '+money(i.price)+' = '+money(i.price*i.qty));
   });
   L.push('');
   L.push('المجموع الفرعي: '+money(t.sub));
@@ -1130,6 +1173,20 @@ function renderAll(){
   syncChrome();
 }
 
+/* ---------- theme ---------- */
+const TH_MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const TH_SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>';
+function setTheme(t){
+  const dark = t==='dark';
+  document.documentElement.setAttribute('data-theme', dark?'dark':'light');
+  try{ localStorage.setItem('aw_theme', dark?'dark':'light'); }catch(e){}
+  const b=document.getElementById('themeBtn');
+  if(b) b.innerHTML = dark?TH_SUN:TH_MOON;
+}
+function toggleTheme(){
+  setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+}
+
 /* ---------- init ---------- */
 document.getElementById('cartBtn').onclick=function(){ nav('cart'); };
 document.getElementById('brandHome').onclick=function(){ goHome(); };
@@ -1143,6 +1200,7 @@ document.querySelectorAll('nav.main button').forEach(function(b){
     },60);
   };
 });
+try{ setTheme(localStorage.getItem('aw_theme')||'light'); }catch(e){ setTheme('light'); }
 renderAll();
 if(typeof renderShelf==='function') renderShelf();
 
@@ -1158,6 +1216,24 @@ function applyDelivery(d){
   CONFIG.deliveryByGov = d.govs || {};
   if(d.default!==undefined && d.default!==null && d.default!=='') CONFIG.deliveryFee = Number(d.default);
   if(d.freeFrom!==undefined && d.freeFrom!==null && d.freeFrom!=='') CONFIG.freeDeliveryFrom = Number(d.freeFrom);
+}
+function applyHome(h){
+  if(!h) return;
+  if(h.heroTitle){
+    const el=document.getElementById('heroTitle');
+    if(el){
+      const w=String(h.heroTitle).trim().split(' ');
+      const last=w.length>1?w.pop():'';
+      el.innerHTML=esc(w.join(' '))+(last?' <em>'+esc(last)+'</em>':'');
+    }
+  }
+  if(h.heroSub){ const el=document.getElementById('heroSub'); if(el) el.textContent=h.heroSub; }
+  if(h.promoTitle){ const el=document.getElementById('promoTitle'); if(el) el.textContent=h.promoTitle; }
+  if(h.promoSub){ const el=document.getElementById('promoSub'); if(el) el.innerHTML='<i></i> '+esc(h.promoSub); }
+  if(h.promoImage){
+    const sh=document.getElementById('shelf');
+    if(sh){ sh.classList.add('oneimg'); sh.innerHTML='<img src="'+h.promoImage+'" alt="">'; }
+  }
 }
 function applyContact(c){
   if(!c) return;
@@ -1215,11 +1291,13 @@ async function _fetchFirestore(){
   });
   const st = await Promise.all([
     db.collection('settings').doc('delivery').get().catch(function(){ return null; }),
-    db.collection('settings').doc('contact').get().catch(function(){ return null; })
+    db.collection('settings').doc('contact').get().catch(function(){ return null; }),
+    db.collection('settings').doc('home').get().catch(function(){ return null; })
   ]);
   const dv = (st[0] && st[0].exists) ? st[0].data() : null;
   const ct = (st[1] && st[1].exists) ? st[1].data() : null;
-  return {companies:cos, materials:mats, delivery:dv, contact:ct};
+  const hm = (st[2] && st[2].exists) ? st[2].data() : null;
+  return {companies:cos, materials:mats, delivery:dv, contact:ct, home:hm};
 }
 async function loadRemoteData(){
   var d = null;
@@ -1230,7 +1308,7 @@ async function loadRemoteData(){
       if(r.ok) d = await r.json();
     }catch(e){}
   }
-  if(d){ applyDelivery(d.delivery); applyContact(d.contact); }
+  if(d){ applyDelivery(d.delivery); applyContact(d.contact); applyHome(d.home); }
   try{
     if(!d || !Array.isArray(d.companies) || !d.companies.length) return false;
     var cos = d.companies.filter(function(c){ return c && c.name; });
