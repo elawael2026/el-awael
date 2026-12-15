@@ -83,6 +83,29 @@ input[type=file]{padding:8px;font-size:12.5px;background:#fbfaf9}
     box-shadow:0 1px 3px rgba(0,0,0,.28);transition:left .18s}
   .sw.on{background:#1f6b1a}
   .sw.on span{left:28px}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
+.catcardA{border:1px solid #eae7e3;border-radius:16px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.catcardA .ph{aspect-ratio:4/3;background:#f3f1ee;overflow:hidden}
+.catcardA .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.catcardA .cbody{padding:9px 10px 11px}
+.catcardA b{display:block;font-size:14px;margin-bottom:2px}
+.catcardA small{display:block;color:#6d6a67;font-size:11.5px;margin-bottom:9px}
+.catcardA .cacts{display:flex;gap:6px;flex-wrap:wrap}
+.navrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:8px}
+.navbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:62px;background:#fff;border:1.5px solid #e7e3df;
+  border-radius:14px;font-family:inherit;font-size:14px;font-weight:800;color:#141414;cursor:pointer;padding:10px}
+.navbtn:hover{border-color:#cfcac5;box-shadow:0 8px 18px rgba(20,20,20,.07)}
+.navbtn .cnt{background:#f3f1ee;color:#6d6a67;border-radius:99px;font-size:11px;font-weight:800;padding:2px 7px}
+.subjblock{border:1px solid #eae7e3;border-radius:16px;padding:12px;margin-bottom:12px;background:#fcfbfa}
+.subjblock .mat{flex-wrap:wrap}
+.subjblock .mat>div:nth-child(2){flex:1 1 130px;min-width:110px}
+.subjblock .mat .acts{flex:0 0 auto}
+@media(max-width:520px){.subjblock .mat .acts{flex:1 1 100%;justify-content:flex-start;margin-top:4px}
+  .subjblock .mat .pr{margin-inline-start:0}}
+.subjhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.subjhead .t{font-weight:800;font-size:14.5px}
+.subjhead .m{font-size:12px;color:#6d6a67;margin-top:2px}
+details.card summary::-webkit-details-marker{display:none}
 </style>
 </head>
 <body>
@@ -148,8 +171,7 @@ input[type=file]{padding:8px;font-size:12.5px;background:#fbfaf9}
   <button class="btn red" id="outBtn" style="display:none" onclick="doLogout()">خروج</button>
 </div>
 <div class="tabs" id="tabs" style="display:none">
-  <button data-tab="catalog" class="on" onclick="showTab('catalog')">الشركات والمواد</button>
-  <button data-tab="home" onclick="showTab('home')">الرئيسية</button>
+  <button data-tab="catalog" class="on" onclick="showTab('catalog')">أقسام المنتجات</button>
   <button data-tab="orders" onclick="showTab('orders')">الطلبات</button>
   <button data-tab="pricing" onclick="showTab('pricing')">الخصومات والدفع</button>
   <button data-tab="contact" onclick="showTab('contact')">التواصل</button>
@@ -160,72 +182,43 @@ input[type=file]{padding:8px;font-size:12.5px;background:#fbfaf9}
 
   <section class="sect on" id="s-catalog">
     <div class="hero">
-      <h2>الشركات والمواد والأسعار</h2>
-      <p>ضيف الشركة (اسم + صورة اللوجو)، وبعدها ضيف جواها المواد اللي بتبيعها — لكل مادة المرحلة والصف والمادة والترم والسعر. كل حفظ بيظهر على الموقع فورًا.</p>
-      <div class="steps"><span>1. ضيف شركة</span><span>2. ارفع صورتها</span><span>3. ضيف المواد</span><span>4. ظاهر على الموقع</span></div>
-    </div>
-
-    <div class="grid">
-      <div>
-        <div class="card">
-          <h3><span class="dot"></span> الشركات</h3>
-          <div class="cos" id="coList"></div>
-          <button class="btn primary" style="width:100%;justify-content:center;margin-top:12px" onclick="openCompany()">+ إضافة شركة</button>
-          <input type="file" id="logoPick" accept="image/*" hidden onchange="quickLogo(this)">
-          <div class="hint" id="seedStatus" style="display:none;margin-top:10px">
-            <div class="seedrow"><span class="spin"></span><span id="seedMsg">بنجهّز بيانات المكتبة أول مرة — ممكن تاخد دقيقة، سيب الصفحة مفتوحة.</span></div>
-            <div class="seedbar"><i id="seedFill"></i></div>
-          </div>
-        </div>
-      </div>
-      <div>
-        <div class="card" id="matsCard">
-          <h3><span class="dot"></span> <span id="matsTitle">المواد</span></h3>
-          <div id="matsBody"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sect" id="s-home">
-    <div class="hero">
-      <h2>الصفحة الرئيسية</h2>
-      <p>الكلام اللي بيظهر أول ما العميل يفتح الموقع، وصورة البانر اللي فوق.</p>
-    </div>
-    <div class="card">
-      <h3><span class="dot"></span> الهيدنج والصورة</h3>
-      <label>عنوان الصفحة (آخر كلمة بتطلع بالأحمر)</label>
-      <input id="hmTitle" placeholder="كتاب أولادك الصح">
-      <label>السطر اللي تحت العنوان</label>
-      <input id="hmSub" placeholder="كتب العام الدراسي 2027 لكل الصفوف">
-      <div class="row">
-        <div><label>عنوان البانر</label><input id="hmPromo" placeholder="ترقبوا كتب الترم الثاني"></div>
-        <div><label>سطر البانر</label><input id="hmPromoSub" placeholder="للعام الدراسي 2027"></div>
-      </div>
-      <label>صورة البانر</label>
-      <div class="upbox" onclick="document.getElementById('hmImg').click()">
-        <img id="hmPrev" style="display:none" alt="">
-        <span>اضغط لاختيار صورة البانر</span>
-        <small>لو سيبتها فاضية، الموقع بيعرض أغلفة الكتب تلقائي</small>
-      </div>
-      <input type="file" id="hmImg" accept="image/*" hidden onchange="pickHomeImage(this)">
-      <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
-        <button class="btn primary" onclick="saveHome()">حفظ الصفحة الرئيسية</button>
-        <button class="btn" onclick="clearHomeImage()">شيل الصورة</button>
-      </div>
+      <h2>أقسام المنتجات</h2>
+      <p>كل أقسام الموقع هنا. «الكتب الخارجية» بتنقّل زي الموقع بالظبط: مرحلة ← صف ← ترم ← مادة ← كتب. وباقي الأقسام بتضيف فيها منتجات على طول.</p>
     </div>
 
     <div class="card">
-      <h3><span class="dot"></span> صور الأقسام الأربعة</h3>
-      <p style="font-size:13px;color:#6d6a67;line-height:1.9;margin:2px 0 14px">
-        دي الصور اللي بتظهر في كروت الأقسام على الصفحة الرئيسية. اضغط «تغيير الصورة» واختار صورة من جهازك،
-        أو «رجّع الأصلية» لو عايز ترجع لصورة الأوائل. الصور بتتصغّر لوحدها قبل الحفظ عشان الموقع يفضل سريع.
-      </p>
-      <div id="catImgGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px"></div>
-      <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
-        <button class="btn primary" onclick="saveCatImages()">حفظ صور الأقسام</button>
-      </div>
+      <h3><span class="dot"></span> <span id="catCrumb">الأقسام</span></h3>
+      <div id="catBody"></div>
+      <div id="catActions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"></div>
     </div>
+
+    <details class="card">
+      <summary style="cursor:pointer;font-weight:800;font-size:15px;list-style:none;display:flex;align-items:center;gap:8px">
+        <span class="dot"></span> كلام الصفحة الرئيسية وصورة البانر
+        <span style="color:#8f8b87;font-weight:600;font-size:12.5px">(اضغط للفتح)</span>
+      </summary>
+      <div style="margin-top:14px">
+        <label>عنوان الصفحة (آخر كلمة بتطلع بالأحمر)</label>
+        <input id="hmTitle" placeholder="كتاب أولادك الصح">
+        <label>السطر اللي تحت العنوان</label>
+        <input id="hmSub" placeholder="كتب العام الدراسي 2027 لكل الصفوف">
+        <div class="row">
+          <div><label>عنوان البانر</label><input id="hmPromo" placeholder="ترقبوا كتب الترم الثاني"></div>
+          <div><label>سطر البانر</label><input id="hmPromoSub" placeholder="للعام الدراسي 2027"></div>
+        </div>
+        <label>صورة البانر</label>
+        <div class="upbox" onclick="document.getElementById('hmImg').click()">
+          <img id="hmPrev" style="display:none" alt="">
+          <span>اضغط لاختيار صورة البانر</span>
+          <small>لو سيبتها فاضية، الموقع بيعرض أغلفة الكتب تلقائي</small>
+        </div>
+        <input type="file" id="hmImg" accept="image/*" hidden onchange="pickHomeImage(this)">
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn primary" onclick="saveHome()">حفظ كلام الصفحة</button>
+          <button class="btn" onclick="clearHomeImage()">شيل صورة البانر</button>
+        </div>
+      </div>
+    </details>
   </section>
 
   <section class="sect" id="s-orders">
@@ -338,20 +331,23 @@ input[type=file]{padding:8px;font-size:12.5px;background:#fbfaf9}
 
 <div class="modal" id="mMat"><div class="box">
   <button class="mx" onclick="closeModal('mMat')" aria-label="إغلاق" title="إغلاق">×</button>
-  <h3 id="matTitle">إضافة مادة</h3>
-  <p class="hint" style="margin-top:0">المادة = كتاب أو مجموعة كتب بتتباع للعميل.</p>
-  <label>اسم المادة</label>
+  <h3 id="matTitle">إضافة كتاب</h3>
+  <label>الاسم</label>
   <input id="matName" placeholder="مثال: المعاصر في الرياضيات — رابعة ابتدائي">
-  <div class="row">
-    <div><label>المرحلة الدراسية</label><select id="matStage" onchange="fillGrades()"></select></div>
-    <div><label>الصف</label><select id="matGrade"></select></div>
+  <div id="matBookFields">
+    <label>الشركة (السلسلة)</label>
+    <select id="matCo"></select>
+    <div class="row">
+      <div><label>المرحلة الدراسية</label><select id="matStage" onchange="fillGrades()"></select></div>
+      <div><label>الصف</label><select id="matGrade"></select></div>
+    </div>
+    <div class="row">
+      <div><label>المادة الدراسية</label><select id="matSubj"></select></div>
+      <div><label>الترم</label><select id="matTerm"><option value="1">الأول</option><option value="2">الثاني</option></select></div>
+    </div>
   </div>
-  <div class="row">
-    <div><label>المادة الدراسية</label><select id="matSubj"></select></div>
-    <div><label>الترم</label><select id="matTerm"><option value="1">الأول</option><option value="2">الثاني</option></select></div>
-  </div>
-  <label>القسم</label>
-  <select id="matCat"></select>
+  <label>سطر تحت الاسم (اختياري)</label>
+  <input id="matDesc" placeholder="مثال: نسخة أصلية — غلاف مقوى">
   <div class="row">
     <div><label>السعر بعد (جنيه)</label>
       <input id="matPrice" type="number" min="0" step="5" placeholder="150"></div>
@@ -359,19 +355,47 @@ input[type=file]{padding:8px;font-size:12.5px;background:#fbfaf9}
       <input id="matOld" type="number" min="0" step="5" placeholder="170 — اختياري"></div>
   </div>
   <p class="hint" style="margin-top:-4px">«السعر قبل» بيظهر رمادي ومشطوب على شمال «السعر بعد». لو سيبته فاضي مايظهرش أي سعر قديم.</p>
-  <label>خصم خاص على الكتاب (%)</label>
+  <label>خصم خاص (%)</label>
   <input id="matDisc" type="number" min="0" max="100" step="1" placeholder="اتركه فاضي = الخصم العام">
-  <p class="hint" style="margin-top:-4px">الخصم بيتحسب على «السعر بعد». سيب الخصم فاضي عشان الكتاب ياخد الخصم العام، وحط 0 لو عايزه من غير خصم خالص.</p>
-  <label>صورة الغلاف</label>
+  <p class="hint" style="margin-top:-4px">الخصم بيتحسب على «السعر بعد». سيب الخصم فاضي عشان ياخد الخصم العام، وحط 0 لو عايزه من غير خصم خالص.</p>
+  <label>الصورة</label>
   <div class="upbox" onclick="document.getElementById('matCover').click()">
     <img id="matPrev" style="display:none" alt="">
-    <span>اضغط لاختيار صورة الغلاف</span>
+    <span>اضغط لاختيار صورة</span>
     <small>لو سيبتها فاضية، الموقع بيرسم غلاف بلون الشركة</small>
   </div>
   <input type="file" id="matCover" accept="image/*" hidden onchange="pickImage(this,'matPrev')">
   <div class="acts">
     <button class="btn" onclick="closeModal('mMat')">إلغاء</button>
     <button class="btn primary" onclick="saveMaterial()">حفظ</button>
+  </div>
+</div></div>
+
+<div class="modal" id="mCat"><div class="box">
+  <button class="mx" onclick="closeModal('mCat')" aria-label="إغلاق" title="إغلاق">×</button>
+  <h3>إضافة قسم</h3>
+  <p class="hint" style="margin-top:0">القسم الجديد بيظهر في الموقع في كروت الأقسام وفي آخر الصفحة.</p>
+  <label>اسم القسم</label>
+  <input id="catName" placeholder="مثال: شنط ومقالم">
+  <label>سطر تحت الاسم (اختياري)</label>
+  <input id="catDesc" placeholder="مثال: شنط مدرسية ومقالم">
+  <div class="acts">
+    <button class="btn" onclick="closeModal('mCat')">إلغاء</button>
+    <button class="btn primary" onclick="saveCategory()">حفظ</button>
+  </div>
+</div></div>
+
+<div class="modal" id="mSubj"><div class="box">
+  <button class="mx" onclick="closeModal('mSubj')" aria-label="إغلاق" title="إغلاق">×</button>
+  <h3 id="subjTitle">إضافة مادة</h3>
+  <p class="hint" style="margin-top:0">اسم المادة هو السطر العريض اللي بيظهر في الموقع، والسطر اللي تحته اختياري.</p>
+  <label>اسم المادة</label>
+  <input id="subjName" placeholder="مثال: الرياضيات">
+  <label>السطر اللي تحت الاسم (اختياري)</label>
+  <input id="subjSub" placeholder="مثال: كتب الترم الأول">
+  <div class="acts">
+    <button class="btn" onclick="closeModal('mSubj')">إلغاء</button>
+    <button class="btn primary" onclick="saveSubject()">حفظ</button>
   </div>
 </div></div>
 
@@ -443,7 +467,7 @@ function cfgReady(){
     && String(CFG.projectId).indexOf('PUT_')!==0);
 }
 function showTab(t){
-  ['catalog','home','orders','pricing','contact'].forEach(function(k){
+  ['catalog','orders','pricing','contact'].forEach(function(k){
     document.getElementById('s-'+k).classList.toggle('on', k===t);
   });
   document.querySelectorAll('#tabs button').forEach(function(b){
@@ -453,77 +477,206 @@ function showTab(t){
 }
 
 let SEEDING=false;
-function renderCompanies(){
-  const list=document.getElementById('coList');
-  if(!list) return;
-  if(!D.companies.length){
-    list.innerHTML = SEEDING
-      ? '<div class="empty"><span class="spin"></span> بنجهّز الشركات… هتظهر هنا واحدة واحدة</div>'
-      : '<div class="empty">مفيش شركات لسه — ابدأ بـ «إضافة شركة».</div>';
-    return;
-  }
-    list.innerHTML=D.companies.map(c=>{
-      const n=D.materials.filter(m=>m.company===c.id).length;
-      return `<div class="co ${sel===c.id?'on':''}" onclick="selectCompany('${c.id}')">
-        ${c.logo?`<img class="lg" src="${c.logo}" alt="">`:`<div class="lg" style="display:flex;align-items:center;justify-content:center;font-weight:800;color:#b8b3ae">${esc((c.name||'?').slice(0,1))}</div>`}
-        <div><div class="nm">${esc(c.name)}</div><div class="ct">${n} مادة</div></div>
-        <div style="margin-inline-start:auto;display:flex;gap:6px">
-          <button class="btn sm" onclick="event.stopPropagation();openCompany('${c.id}')">تعديل</button>
-          <button class="btn sm red" onclick="event.stopPropagation();delCompany('${c.id}')">حذف</button>
-        </div>
-      </div>`;
-    }).join('');
+const DEF_CATS=[{id:'books',n:'الكتب الخارجية',d:'كتب كل الصفوف والمواد'},
+  {id:'pens',n:'أقلام وأدوات كتابة',d:'أقلام ورصاص وماركر'},
+  {id:'notebooks',n:'كراسات وكشاكيل',d:'كراسات وكشاكيل المدرسة'},
+  {id:'geo',n:'أدوات هندسية',d:'مساطر وفرجار ومنقلة'}];
+let CATLIST=[], SUBJ=[], V={cat:null,stage:null,grade:null,term:null}, matCtx={mode:'book',cat:'books'};
+
+function catInfo(id){ return CATLIST.find(function(c){ return c.id===id; })||{id:id,n:id,d:''}; }
+function catMats(id){ return D.materials.filter(function(m){ return (m.category||'books')===id; }); }
+
+/* الأسماء القديمة لسه مستخدمة في أكواد تانية */
+function renderCompanies(){ renderCatalog(); }
+function render(){ renderCatalog(); }
+
+function backToCats(){ V={cat:null,stage:null,grade:null,term:null}; renderCatalog(); }
+function openCategory(id){ V={cat:id,stage:null,grade:null,term:null}; renderCatalog(); }
+function pickStage(st){ V.stage=st; V.grade=null; V.term=null; renderCatalog(); }
+function pickGrade(g){ V.grade=g; V.term=null; renderCatalog(); }
+function pickTerm(t){ V.term=Number(t)||1; renderCatalog(); }
+
+function priceCell(m){
+  const d=effDisc(m), f=finalPrice(m.price,d), o=(Number(m.old)>f)?Number(m.old):0;
+  if(o) return `<b>${f.toLocaleString('en-US')} ج.م</b> <s style="color:#a3a09c;font-weight:600;font-size:11px">${o.toLocaleString('en-US')} ج.م</s>`
+    + (d>0?`<br><span style="font-size:10.5px;color:#d21c1c;font-weight:800">خصم ${d}٪</span>`:'');
+  return d>0
+    ? `<s style="color:#a3a09c;font-weight:600;font-size:11px">${Number(m.price||0).toLocaleString('en-US')} ج.م</s><br><b>${f.toLocaleString('en-US')} ج.م</b><br><span style="font-size:10.5px;color:#d21c1c;font-weight:800">خصم ${d}٪</span>`
+    : `<b>${Number(m.price||0).toLocaleString('en-US')} ج.م</b>`;
 }
-function render(){
-  renderCompanies();
-  const body=document.getElementById('matsBody');
-  const title=document.getElementById('matsTitle');
-  if(!sel){ title.textContent='المواد'; body.innerHTML='<div class="empty">اختار شركة الأول، وبعدها ضيف موادها.</div>'; return; }
-  const co=D.companies.find(c=>c.id===sel);
-  if(!co){ sel=null; return render(); }
-  title.textContent='مواد '+esc(co.name);
-  const mats=D.materials.filter(m=>m.company===sel);
-  const orderG=['kg1','kg2','1p','2p','3p','4p','5p','6p','1prep','2prep','3prep','1sec','2sec','3sec'];
-  function rowHtml(m){
-    return `<div class="mat">
+function matRowHtml(m){
+  const isBook=(m.category||'books')==='books';
+  const sub = isBook ? (subjName(m.subject)+' — الترم '+(Number(m.term)===2?'الثاني':'الأول')) : (m.desc||'منتج');
+  return `<div class="mat">
       ${m.cover?`<img class="cv" src="${m.cover}" alt="">`:`<div class="cv" style="display:flex;align-items:center;justify-content:center;color:#c9c4bf;font-size:10px">لا صورة</div>`}
-      <div><div class="t">${esc(m.name)}</div><div class="m">${subjName(m.subject)} — الترم ${m.term==2?'الثاني':'الأول'}</div></div>
-      <div class="pr">${(()=>{const d=effDisc(m),f=finalPrice(m.price,d),o=(Number(m.old)>f)?Number(m.old):0;
-        if(o) return `<b>${f.toLocaleString('en-US')} ج.م</b> <s style="color:#a3a09c;font-weight:600;font-size:11px">${o.toLocaleString('en-US')} ج.م</s>`
-          + (d>0?`<br><span style="font-size:10.5px;color:#d21c1c;font-weight:800">خصم ${d}٪</span>`:'');
-        return d>0? `<s style="color:#a3a09c;font-weight:600;font-size:11px">${Number(m.price||0).toLocaleString('en-US')} ج.م</s><br><b>${f.toLocaleString('en-US')} ج.م</b><br><span style="font-size:10.5px;color:#d21c1c;font-weight:800">خصم ${d}٪</span>`
-                  : `<b>${Number(m.price||0).toLocaleString('en-US')} ج.م</b>`;})()}</div>
+      <div><div class="t">${esc(m.name)}</div><div class="m">${esc(sub)}</div></div>
+      <div class="pr">${priceCell(m)}</div>
       <div class="acts">
         <button class="btn sm" onclick="openMaterial('${m.id}')">تعديل</button>
         <button class="btn sm red" onclick="delMaterial('${m.id}')">حذف</button>
       </div>
     </div>`;
-  }
-  if(!mats.length){
-    body.innerHTML='<div class="empty">الشركة دي لسه مفيهاش مواد.</div>'
-      + STAGES.map(function(st){
-          return `<button class="btn sm" style="margin:6px 6px 0 0" onclick="openMaterial(null,'${st.id}')">+ مادة في ${esc(st.n)}</button>`;
-        }).join('');
+}
+function catCardsHtml(){
+  if(!CATLIST.length) return '<div class="empty">مفيش أقسام لسه — ابدأ بـ «إضافة قسم».</div>';
+  return '<div class="catgrid">'+CATLIST.map(function(c){
+    const n=catMats(c.id).length, v=catSrc(c.id);
+    return `<div class="catcardA">
+      <div class="ph"><img src="${v.src}" alt=""></div>
+      <div class="cbody"><b>${esc(c.n)}</b><small>${n} ${c.id==='books'?'مادة':'منتج'}</small>
+        <div class="cacts">
+          <button class="btn sm" onclick="openCategory('${c.id}')">فتح</button>
+          <button class="btn sm" onclick="document.getElementById('cf-${c.id}').click()">تغيير الصورة</button>
+          <input type="file" id="cf-${c.id}" accept="image/*" hidden onchange="pickCatImage(this,'${c.id}')">
+          ${c.id==='books'?'':`<button class="btn sm" onclick="addProduct('${c.id}')">إضافة منتج</button>
+          <button class="btn sm red" onclick="delCategory('${c.id}')">حذف</button>`}
+        </div>
+      </div></div>`;
+  }).join('')+'</div>';
+}
+function navRow(html){ return '<div class="navrow">'+html+'</div>'; }
+function stageBtnsHtml(){
+  return navRow(STAGES.map(function(st){
+    const n=catMats('books').filter(function(m){ return m.stage===st.id; }).length;
+    return `<button class="navbtn" onclick="pickStage('${st.id}')">${esc(st.n)}${n?'<span class="cnt">'+n+'</span>':''}</button>`;
+  }).join(''));
+}
+function gradeBtnsHtml(){
+  const gs=GRADES[V.stage]||[];
+  return navRow(gs.map(function(g){
+    const n=catMats('books').filter(function(m){ return m.grade===g[0]; }).length;
+    return `<button class="navbtn" onclick="pickGrade('${g[0]}')">${esc(g[1])}${n?'<span class="cnt">'+n+'</span>':''}</button>`;
+  }).join(''));
+}
+function termBtnsHtml(){
+  return navRow([1,2].map(function(t){
+    const n=catMats('books').filter(function(m){ return m.grade===V.grade && Number(m.term)===t; }).length;
+    return `<button class="navbtn" onclick="pickTerm(${t})">الترم ${t===2?'الثاني':'الأول'}${n?'<span class="cnt">'+n+'</span>':''}</button>`;
+  }).join(''));
+}
+function subjListFor(g,term){
+  const out=[];
+  SUBJ.forEach(function(s){
+    if(s.g===g && Number(s.term)===Number(term)) out.push({key:s.key, name:s.name, sub:s.sub||''});
+  });
+  catMats('books').forEach(function(m){
+    if(m.grade!==g || Number(m.term)!==Number(term) || !m.subject) return;
+    if(!out.some(function(x){ return x.key===m.subject; }))
+      out.push({key:m.subject, name:subjName(m.subject), sub:''});
+  });
+  return out;
+}
+function subjectsHtml(){
+  const list=subjListFor(V.grade,V.term);
+  const books=catMats('books').filter(function(m){ return m.grade===V.grade && Number(m.term)===Number(V.term); });
+  let h='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">'
+    + '<button class="btn primary" onclick="openSubjectModal()">+ إضافة مادة</button></div>';
+  if(!list.length && !books.length) return h+'<div class="empty">مفيش مواد في الترم ده لسه — ابدأ بـ «إضافة مادة».</div>';
+  list.forEach(function(s){
+    const bs=books.filter(function(m){ return m.subject===s.key; });
+    h+='<div class="subjblock"><div class="subjhead">'
+      + '<div><div class="t">'+esc(s.name)+'</div>'
+      + (s.sub? '<div class="m">'+esc(s.sub)+'</div>' : '<div class="m" style="color:#c0bbb6">من غير سطر تحت الاسم</div>')
+      + '</div><div class="acts">'
+      + '<button class="btn sm" onclick="addBook(\''+s.key+'\')">+ إضافة كتاب</button>'
+      + '<button class="btn sm" onclick="openSubjectModal(\''+s.key+'\')">تعديل المادة</button>'
+      + '</div></div>'
+      + (bs.length? bs.map(matRowHtml).join('') : '<div class="empty" style="margin:2px 0 4px">مفيش كتب في المادة دي لسه.</div>')
+      + '</div>';
+  });
+  return h;
+}
+function productsHtml(cat){
+  const items=catMats(cat);
+  let h='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">'
+    + '<button class="btn primary" onclick="addProduct(\''+cat+'\')">+ إضافة منتج</button></div>';
+  if(!items.length) return h+'<div class="empty">مفيش منتجات في القسم ده لسه.</div>';
+  return h+items.map(matRowHtml).join('');
+}
+function renderCatalog(){
+  const body=document.getElementById('catBody'); if(!body) return;
+  const crumb=document.getElementById('catCrumb'), acts=document.getElementById('catActions');
+  if(!V.cat){
+    crumb.textContent='الأقسام ('+CATLIST.length+')';
+    body.innerHTML=catCardsHtml();
+    acts.innerHTML='<button class="btn primary" onclick="openCatModal()">+ إضافة قسم</button>';
     return;
   }
-  let out='';
-  STAGES.forEach(function(st){
-    const inStage=mats.filter(m=>m.stage===st.id);
-    const grades=[];
-    inStage.forEach(function(m){ if(grades.indexOf(m.grade)<0) grades.push(m.grade); });
-    grades.sort(function(a,b){ return orderG.indexOf(a)-orderG.indexOf(b); });
-    out+='<div class="stageblock"><div class="stghead">'+esc(st.n)+' <span class="pill">'+inStage.length+' مادة</span></div>';
-    grades.forEach(function(g){
-      const list=inStage.filter(m=>m.grade===g);
-      out+='<div class="gblock"><div class="ghead"><span>'+esc(gradeName(g))+'</span>'
-        + '<button class="btn sm" onclick="openMaterial(null,\''+st.id+'\',\''+g+'\')">+ إضافة مادة</button></div>'
-        + list.map(rowHtml).join('') + '</div>';
-    });
-    out+='<button class="btn sm" style="margin:4px 0 14px" onclick="openMaterial(null,\''+st.id+'\')">+ مادة في '+esc(st.n)+'</button>';
-    out+='</div>';
-  });
-  body.innerHTML=out;
+  const c=catInfo(V.cat);
+  crumb.innerHTML='<a href="#" onclick="backToCats();return false;" style="color:#6d6a67;text-decoration:none">الأقسام</a> ‹ '+esc(c.n);
+  acts.innerHTML='';
+  if(V.cat!=='books'){ body.innerHTML=productsHtml(V.cat); return; }
+  if(!V.stage){ body.innerHTML=stageBtnsHtml(); return; }
+  if(!V.grade){ body.innerHTML=gradeBtnsHtml(); return; }
+  if(!V.term){ body.innerHTML=termBtnsHtml(); return; }
+  body.innerHTML=subjectsHtml();
 }
+
+/* ---------- الأقسام ---------- */
+function openCatModal(){
+  document.getElementById('catName').value='';
+  document.getElementById('catDesc').value='';
+  openModal('mCat');
+}
+async function saveCats(){ await db.collection('settings').doc('cats').set({list:CATLIST},{merge:true}); }
+async function saveCategory(){
+  const n=document.getElementById('catName').value.trim();
+  const d=document.getElementById('catDesc').value.trim();
+  if(n.length<2) return toast('اكتب اسم القسم');
+  CATLIST.push({id:'c_'+Date.now().toString(36), n:n, d:d});
+  try{ await saveCats(); closeModal('mCat'); renderCatalog(); toast('تمت إضافة القسم'); }
+  catch(e){ toast('مشكلة في الحفظ: '+e.message); }
+}
+async function delCategory(id){
+  if(id==='books') return toast('قسم الكتب الأساسي مينفعش يتشال');
+  const c=catInfo(id), mats=catMats(id);
+  if(!confirm('تحذف قسم «'+c.n+'»'+(mats.length?' وكل منتجاته ('+mats.length+')':'')+'؟')) return;
+  try{
+    for(let i=0;i<mats.length;i++){
+      await db.collection('companies').doc(mats[i].company).collection('materials').doc(mats[i].id).delete();
+    }
+    CATLIST=CATLIST.filter(function(x){ return x.id!==id; });
+    await saveCats();
+    if(HM && HM.catImages && HM.catImages[id]){ delete HM.catImages[id]; await saveCatImages(); }
+    await loadCatalog(); backToCats(); toast('تم حذف القسم');
+  }catch(e){ toast('مشكلة في الحذف: '+e.message); }
+}
+
+/* ---------- المواد (مجموعات الكتب) ---------- */
+let editSubjKey=null;
+function openSubjectModal(key){
+  editSubjKey=key||null;
+  const s=key? SUBJ.find(function(x){ return x.key===key && x.g===V.grade && Number(x.term)===Number(V.term); }) : null;
+  document.getElementById('subjTitle').textContent = key? 'تعديل المادة' : 'إضافة مادة';
+  document.getElementById('subjName').value = s? (s.name||'') : (key? subjName(key) : '');
+  document.getElementById('subjSub').value = s? (s.sub||'') : '';
+  openModal('mSubj');
+}
+async function saveSubjects(){ await db.collection('settings').doc('subjects').set({list:SUBJ},{merge:true}); }
+async function saveSubject(){
+  const name=document.getElementById('subjName').value.trim();
+  const sub=document.getElementById('subjSub').value.trim();
+  if(name.length<2) return toast('اكتب اسم المادة');
+  const key=editSubjKey||('x_'+Date.now().toString(36));
+  const rec={key:key, g:V.grade, term:Number(V.term), name:name, sub:sub};
+  const i=SUBJ.findIndex(function(x){ return x.key===key && x.g===V.grade && Number(x.term)===Number(V.term); });
+  if(i>=0) SUBJ[i]=rec; else SUBJ.push(rec);
+  try{ await saveSubjects(); closeModal('mSubj'); renderCatalog(); toast('تم حفظ المادة'); }
+  catch(e){ toast('مشكلة في الحفظ: '+e.message); }
+}
+function addBook(key){ openMaterial(null,{mode:'book',cat:'books',stage:V.stage,grade:V.grade,term:Number(V.term)||1,subject:key}); }
+function addProduct(cat){ openMaterial(null,{mode:'product',cat:cat}); }
+
+async function ensureCatCompany(catId){
+  const nm=catInfo(catId).n;
+  const c=D.companies.find(function(x){ return x.name===nm; });
+  if(c) return c.id;
+  const ref=db.collection('companies').doc();
+  await ref.set({name:nm, logo:null, color:COLORS[D.companies.length%COLORS.length], order:Date.now()});
+  D.companies.push({id:ref.id, name:nm, logo:null});
+  return ref.id;
+}
+
 function stageName(id){ const s=STAGES.find(x=>x.id===id); return s?s.n:'—'; }
 function gradeName(id){ for(const k in GRADES){ const g=GRADES[k].find(x=>x[0]===id); if(g) return g[1]; } return '—'; }
 function subjName(id){ const s=SUBJECTS.find(x=>x[0]===id); return s?s[1]:'—'; }
@@ -577,29 +730,38 @@ function fillGrades(){
   const st=document.getElementById('matStage').value;
   document.getElementById('matGrade').innerHTML=(GRADES[st]||[]).map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('');
 }
-function openMaterial(id, stage, grade){
-  if(!sel) return toast('اختار شركة الأول');
-  editMat=id?D.materials.find(m=>m.id===id):null;
-  document.getElementById('matTitle').textContent=editMat?'تعديل مادة':'إضافة مادة';
-  document.getElementById('matStage').innerHTML=STAGES.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
-  document.getElementById('matSubj').innerHTML=SUBJECTS.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');
-  document.getElementById('matStage').value=editMat?(editMat.stage||'p'):(stage||'p');
-  fillGrades();
-  if(!editMat && grade) document.getElementById('matGrade').value=grade;
-  document.getElementById('matName').value=editMat?editMat.name:'';
-  if(editMat&&editMat.grade) document.getElementById('matGrade').value=editMat.grade;
-  document.getElementById('matSubj').value=editMat?(editMat.subject||'arabic'):'arabic';
-  document.getElementById('matTerm').value=editMat?(editMat.term||1):1;
-  document.getElementById('matPrice').value=editMat?(editMat.price||''):'';
-  document.getElementById('matOld').value=(editMat&&editMat.old)?editMat.old:'';
-  const dc=document.getElementById('matCat');
-  if(dc){
-    dc.innerHTML=CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
-    dc.value=editMat?(editMat.category||'books'):'books';
+function openMaterial(id, ctx){
+  editMat = id ? D.materials.find(m=>m.id===id) : null;
+  if(editMat){
+    matCtx={mode:((editMat.category||'books')==='books')?'book':'product', cat:(editMat.category||'books'),
+            stage:editMat.stage||'p', grade:editMat.grade, term:Number(editMat.term)||1, subject:editMat.subject};
+  }else{
+    matCtx = Object.assign({mode:'book',cat:'books',stage:'p',grade:null,term:1,subject:null}, ctx||{});
   }
+  const isBook = matCtx.mode==='book';
+  document.getElementById('matTitle').textContent = editMat ? (isBook?'تعديل كتاب':'تعديل منتج') : (isBook?'إضافة كتاب':'إضافة منتج');
+  document.getElementById('matBookFields').style.display = isBook?'block':'none';
+  document.getElementById('matName').value = editMat? (editMat.name||'') : '';
+  document.getElementById('matDesc').value = editMat? (editMat.desc||'') : '';
+  const co=document.getElementById('matCo');
+  co.innerHTML = D.companies.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  if(editMat && editMat.company) co.value=editMat.company;
+  document.getElementById('matStage').innerHTML = STAGES.map(st=>`<option value="${st.id}">${st.n}</option>`).join('');
+  document.getElementById('matStage').value = editMat? (editMat.stage||'p') : (matCtx.stage||'p');
+  fillGrades();
+  if(editMat && editMat.grade) document.getElementById('matGrade').value=editMat.grade;
+  else if(matCtx.grade) document.getElementById('matGrade').value=matCtx.grade;
+  let subjOpts = SUBJECTS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');
+  if(matCtx.subject && !SUBJECTS.some(x=>x[0]===matCtx.subject))
+    subjOpts += `<option value="${matCtx.subject}">${esc(subjName(matCtx.subject))}</option>`;
+  document.getElementById('matSubj').innerHTML = subjOpts;
+  document.getElementById('matSubj').value = editMat? (editMat.subject||'arabic') : (matCtx.subject||'arabic');
+  document.getElementById('matTerm').value = String(editMat? (Number(editMat.term)||1) : (Number(matCtx.term)||1));
+  document.getElementById('matPrice').value = editMat?(editMat.price||''):'';
+  document.getElementById('matOld').value = (editMat&&editMat.old)?editMat.old:'';
   const dd=document.getElementById('matDisc');
-  dd.value=editMat && editMat.discount!==null && editMat.discount!==undefined ? editMat.discount : '';
-  tmpImg.mat=editMat?editMat.cover:null;
+  dd.value = editMat && editMat.discount!==null && editMat.discount!==undefined ? editMat.discount : '';
+  tmpImg.mat = editMat? editMat.cover : null;
   const prev=document.getElementById('matPrev');
   if(tmpImg.mat){ prev.src=tmpImg.mat; prev.style.display='block'; } else { prev.removeAttribute('src'); prev.style.display='none'; }
   openModal('mMat');
@@ -607,21 +769,31 @@ function openMaterial(id, stage, grade){
 async function saveMaterial(){
   const name=document.getElementById('matName').value.trim();
   const price=Number(document.getElementById('matPrice').value);
-  if(name.length<2) return toast('اكتب اسم المادة');
+  if(name.length<2) return toast('اكتب الاسم');
   if(!(price>0)) return toast('اكتب سعر صحيح');
   const oldRaw=String(document.getElementById('matOld').value||'').trim();
   const oldPrice=(oldRaw==='')?null:Math.max(0,Number(oldRaw)||0);
   const dRaw=document.getElementById('matDisc').value.trim();
   const disc=(dRaw==='')?null:Math.max(0,Math.min(100,Number(dRaw)||0));
-  const rec={name:name,stage:document.getElementById('matStage').value,grade:document.getElementById('matGrade').value,
-    subject:document.getElementById('matSubj').value,term:Number(document.getElementById('matTerm').value)||1,
-    category:document.getElementById('matCat').value||'books',
-    price:price,discount:disc,old:oldPrice,cover:tmpImg.mat||null,order:Date.now()};
+  const desc=document.getElementById('matDesc').value.trim();
+  const isBook = matCtx.mode==='book';
   try{
-    const col=db.collection('companies').doc(sel).collection('materials');
+    let company = isBook ? document.getElementById('matCo').value : null;
+    if(!company) company = await ensureCatCompany(matCtx.cat||'books');
+    const rec={name:name, category:matCtx.cat||'books', price:price, discount:disc, old:oldPrice,
+               desc:desc||null, cover:tmpImg.mat||null, order:Date.now()};
+    if(isBook){
+      rec.stage=document.getElementById('matStage').value;
+      rec.grade=document.getElementById('matGrade').value;
+      rec.subject=document.getElementById('matSubj').value;
+      rec.term=Number(document.getElementById('matTerm').value)||1;
+    }else{
+      rec.stage=null; rec.grade=null; rec.subject=null; rec.term=null;
+    }
+    const col=db.collection('companies').doc(company).collection('materials');
     if(editMat) await col.doc(editMat.id).set(rec,{merge:true});
     else await col.doc().set(rec);
-    await loadCatalog(); closeModal('mMat'); render();
+    await loadCatalog(); closeModal('mMat'); renderCatalog();
     toast(oldPrice && oldPrice<=price ? 'تم الحفظ — «السعر قبل» مش أكبر من «السعر بعد» فمش هيظهر' : 'تم الحفظ — ظاهر على الموقع');
   }catch(e){ toast('مشكلة في الحفظ: '+e.message); }
 }
@@ -919,12 +1091,9 @@ async function pickCatImage(input, id){
   if(!HM) HM = {};
   if(!HM.catImages || typeof HM.catImages!=='object') HM.catImages = {};
   HM.catImages[id] = url;
-  const p = document.getElementById('ci-'+id);
-  if(p) p.src = url;
-  const c = document.getElementById('cs-'+id);
-  if(c) c.textContent = 'صورة مرفوعة — لسه محتاج تحفظ';
   input.value = '';
-  toast('الصورة جاهزة، اضغط حفظ صور الأقسام');
+  try{ await saveCatImages(); renderCatalog(); toast('تم تغيير صورة القسم'); }
+  catch(e){ toast('مشكلة في الحفظ: '+e.message); }
 }
 function clearCatImage(id){
   if(HM && HM.catImages) delete HM.catImages[id];
@@ -1032,8 +1201,14 @@ async function loadSettings(){
     if(h.exists) HM=h.data();
     const d=await db.collection('settings').doc('delivery').get();
     DL = d.exists ? Object.assign({allGovs:false}, d.data()) : {allGovs:false};
+    const cc=await db.collection('settings').doc('cats').get();
+    const cl = cc.exists ? (cc.data()||{}).list : null;
+    CATLIST = (Array.isArray(cl) && cl.length) ? cl : DEF_CATS.map(function(x){ return {id:x.id,n:x.n,d:x.d}; });
+    const ss=await db.collection('settings').doc('subjects').get();
+    const sl = ss.exists ? (ss.data()||{}).list : null;
+    SUBJ = Array.isArray(sl) ? sl : [];
   }catch(e){}
-  renderPricing(); renderContact(); renderHomeSettings(); renderDelivery();
+  renderPricing(); renderContact(); renderHomeSettings(); renderDelivery(); renderCatalog();
 }
 async function loadAll(){
   await loadCatalog();
