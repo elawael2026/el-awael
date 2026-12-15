@@ -719,7 +719,7 @@ const CONFIG = {
   whatsapp: '201040470897',   /* ← رقم واتساب المكتبة (01040470897) */
   currency: 'ج.م',
   /* الحاجات دي بتتحدد من لوحة التحكم — متعدّلهاش بإيدك */
-  generalDiscount: 0, instapay: '', wallet: '', storeAddr: '',
+  generalDiscount: 0, instapay: '', wallet: '', govs: {},
   allGovs: false,   /* التوصيل لجميع المحافظات — بتتحدد من لوحة التحكم */
   facebook: '', instagram: '', tiktok: ''
 };
@@ -1023,10 +1023,18 @@ window.addEventListener('popstate', function(){
 });
 
 /* ---------- chrome ---------- */
+function shipCost(){
+  if(!CONFIG.allGovs) return 0;
+  const g=S.customer && S.customer.gov; if(!g) return 0;
+  const v=(CONFIG.govs||{})[g];
+  const n=Number(v);
+  return (isFinite(n) && n>0) ? n : 0;
+}
 function cartTotal(){
   const sub = S.cart.reduce((a,i)=>a+(Number(i.price)||0)*i.qty,0);
   const orig = S.cart.reduce((a,i)=>a+(Number(i.orig!=null?i.orig:i.price)||0)*i.qty,0);
-  return {sub, orig, saved:Math.max(0,orig-sub), grand:sub};
+  const ship = shipCost();
+  return {sub, orig, saved:Math.max(0,orig-sub), ship, grand:sub+ship};
 }
 function syncChrome(){
   const n = S.cart.reduce((a,i)=>a+i.qty,0);
@@ -1397,6 +1405,7 @@ function chQty(i,d){ const it=S.cart[i]; if(!it) return; it.qty=Math.max(1,Math.
 function rmItem(i){ S.cart.splice(i,1); saveCart(); renderCart(); syncChrome(); toast('تم حذف المنتج من السلة'); }
 function setPay(id){ S.pay=id; renderCart(); }
 function onField(k,v){ S.customer[k]=v; }
+function onGov(v){ S.customer.gov=v; renderCart(); }
 function renderCart(){
   const box=$('#cartBody');
   const n=S.cart.reduce((a,i)=>a+i.qty,0);
@@ -1458,6 +1467,7 @@ function renderCart(){
         <h3><span class="dot"></span> ملخص الطلب</h3>
         <div class="sumrow"><span>الإجمالي قبل الخصم</span><span>${money(t.orig)}</span></div>
         ${t.saved>0?`<div class="sumrow"><span>الخصم</span><span style="color:var(--green)">− ${money(t.saved)}</span></div>`:''}
+        ${CONFIG.allGovs?`<div class="sumrow"><span>الشحن${c.gov?' ('+esc(c.gov)+')':''}</span><span>${t.ship?money(t.ship):'اختار المحافظة'}</span></div>`:''}
         <div class="sumrow tot"><span>الإجمالي بعد الخصم</span><b>${money(t.grand)}</b></div>
         <div class="payline">(${esc((PAYMENTS.find(p=>p.id===S.pay)||PAYMENTS[0]).n)})</div>
       </div>
@@ -1470,10 +1480,12 @@ function renderCart(){
         <div class="field"><label>رقم الموبايل</label>
           <input id="fPhone" inputmode="tel" value="${esc(c.phone)}" placeholder="01xxxxxxxxx" oninput="onField('phone',this.value)"></div>
         ${CONFIG.allGovs?`<div class="field"><label>المحافظة</label>
-          <select id="fGov" onchange="onField('gov',this.value)">
+          <select id="fGov" onchange="onGov(this.value)">
             <option value="">اختار المحافظة</option>
             ${GOVS.map(g=>`<option value="${esc(g)}"${c.gov===g?' selected':''}>${esc(g)}</option>`).join('')}
-          </select></div>`:''}
+          </select></div>
+        <div class="field"><label>العنوان بالتفصيل</label>
+          <textarea id="fAddr" placeholder="المحافظة، المدينة، الشارع، رقم العمارة" oninput="onField('addr',this.value)">${esc(c.addr)}</textarea></div>`:''}
         <div class="field" style="margin-bottom:0"><label>ملاحظات (اختياري)</label>
           <textarea id="fNotes" placeholder="أي حاجة تحب تقولها للمكتبة" oninput="onField('notes',this.value)">${esc(c.notes)}</textarea></div>
       </div>
@@ -1482,8 +1494,6 @@ function renderCart(){
         <div class="pay">${payOpts}</div>
         ${payBox}
       </div>
-      ${CONFIG.storeAddr?`<div class="box soft" style="margin-top:14px"><h3><span class="dot"></span> عنوان المكتب</h3>
-        <p style="margin:0;font-size:13px;line-height:1.8;color:#4d4a47">${esc(CONFIG.storeAddr)}</p></div>`:''}
       <div style="margin-top:14px">
         <button class="wa" onclick="submitOrder()">${ICON.wa} إتمام الطلب عبر واتساب</button>
         <div class="wa-note">هيتفتح واتساب برسالة فيها طلبك وبياناتك — ابعت الرسالة وهنأكدلك الطلب.</div>
@@ -1557,6 +1567,7 @@ function orderMessage(){
   });
   L.push('');
   L.push('الإجمالي قبل الخصم: '+money(t.orig));
+  if(t.ship) L.push('الإجمالي بعد الخصم: '+money(t.sub));
   L.push('*الإجمالي بعد الخصم: '+money(t.grand)+'*');
   const payTxt = S.pay==='insta' ? 'تم الدفع عن طريق إنستاباي'
                : S.pay==='wallet'   ? 'تم الدفع من خلال المحفظة الإلكترونية'
@@ -1568,8 +1579,9 @@ function orderMessage(){
   L.push('');
   L.push('الاسم: '+c.name);
   L.push('الموبايل: '+c.phone);
-  if(CONFIG.storeAddr) L.push('عنوان المكتب: '+CONFIG.storeAddr);
   if(CONFIG.allGovs && c.gov) L.push('المحافظة: '+c.gov);
+  if(CONFIG.allGovs && c.addr && c.addr.trim()) L.push('العنوان: '+c.addr.trim());
+  if(t.ship) L.push('الشحن: '+money(t.ship));
   if(c.notes && c.notes.trim()) L.push('ملاحظات: '+c.notes.trim());
   return L.join('\n');
 }
@@ -1579,6 +1591,7 @@ function submitOrder(){
   if(!c.name || c.name.trim().length<3) bad.push(['fName','اكتب اسمك بالكامل']);
   if(!/^01[0125][0-9]{8}$/.test((c.phone||'').trim())) bad.push(['fPhone','رقم الموبايل لازم ١١ رقم ويبدأ بـ 01']);
   if(CONFIG.allGovs && !c.gov) bad.push(['fGov','اختار المحافظة الأول']);
+  if(CONFIG.allGovs && (!c.addr || c.addr.trim().length<6)) bad.push(['fAddr','اكتب عنوانك بالتفصيل']);
   if((S.pay==='insta'||S.pay==='wallet') && !PROOF) bad.push(['fProof','ارفع صورة التحويل الأول']);
   if(bad.length){
     const el=document.getElementById(bad[0][0]);
@@ -1593,7 +1606,7 @@ function submitOrder(){
     orderId:S.orderId, name:c.name.trim(), phone:c.phone.trim(), gov:(c.gov||''),
     notes:(c.notes||'').trim(), pay:S.pay, payName:(PAYMENTS.find(p=>p.id===S.pay)||PAYMENTS[0]).n,
     payProof: (needProof && PROOF) ? PROOF.data : null,
-    storeAddr: CONFIG.storeAddr||'',
+    addr:(c.addr||'').trim(), ship:_t.ship,
     items:S.cart.map(function(i){ return {title:i.title, price:i.price, orig:i.orig, qty:i.qty, series:i.it.s,
       grade:((i.it.cat||'books')==='books') ? gName(i.it.g) : '', term:i.it.term,
       cat:(i.it.cat||'books'), desc:i.it.desc||''}; }),
@@ -1689,7 +1702,6 @@ function _initialLogo(name){
 function applyPricing(d){
   if(!d) return;
   if(d.general!==undefined && d.general!==null && d.general!=='') CONFIG.generalDiscount = Number(d.general)||0;
-  if(d.storeAddr) CONFIG.storeAddr = String(d.storeAddr);
   if(d.instapay) CONFIG.instapay = String(d.instapay);
   if(d.wallet) CONFIG.wallet = String(d.wallet);
 }
@@ -1718,6 +1730,7 @@ function applyHome(h){
 }
 function applyDelivery(d){
   CONFIG.allGovs = !!(d && d.allGovs);
+  CONFIG.govs = (d && d.govs && typeof d.govs==='object') ? d.govs : {};
   const el=document.getElementById('stripShip');
   if(el) el.style.display = CONFIG.allGovs ? '' : 'none';
   if(S.view==='cart') renderCart();
