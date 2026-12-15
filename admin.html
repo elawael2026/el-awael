@@ -187,11 +187,6 @@ details.card summary::-webkit-details-marker{display:none}
       <p>كل أقسام الموقع هنا. «الكتب الخارجية» بتنقّل زي الموقع بالظبط: مرحلة ← صف ← ترم ← مادة ← كتب. وباقي الأقسام بتضيف فيها منتجات على طول.</p>
     </div>
 
-    <div class="card" style="margin-bottom:14px">
-      <h3><span class="dot"></span> المنتجات النموذجية</h3>
-      <p class="hint" style="margin-top:2px">النماذج اللي بتظهر على الموقع في الأقسام الفاضية مش متسجلة في الداتا. اضغط الزرار تحطها جوه أقسامها، وبعدها تقدر تعدّل السعر أو الاسم أو تمسحها زي أي منتج.</p>
-      <button class="btn primary" style="margin-top:10px" onclick="seedSamples()">حط النماذج في الأقسام</button>
-    </div>
 
     <div class="card">
       <h3><span class="dot"></span> <span id="catCrumb">الأقسام</span></h3>
@@ -228,27 +223,30 @@ details.card summary::-webkit-details-marker{display:none}
         <button class="btn primary" style="margin-top:14px" onclick="savePricing()">حفظ الخصم</button>
       </div>
       <div class="card">
-        <h3><span class="dot"></span> روابط الدفع</h3>
+        <h3><span class="dot"></span> بيانات الدفع</h3>
         <label>رابط إنستاباي</label>
         <input id="prInstapay" placeholder="https://instapay.link/...">
-        <label style="margin-top:10px">رابط المحفظة الإلكترونية</label>
-        <input id="prWallet" placeholder="https://...">
-        <p class="hint" style="margin-top:6px">اللينكات دي بتتحط في رسالة واتساب اللي بيوصلها الطلب.</p>
-        <button class="btn primary" style="margin-top:14px" onclick="savePricing()">حفظ اللينكات</button>
+        <label style="margin-top:10px">رقم المحفظة الإلكترونية</label>
+        <input id="prWallet" type="tel" inputmode="numeric" dir="ltr" placeholder="01xxxxxxxxx" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+        <p class="hint" style="margin-top:6px">لينك إنستاباي ورقم المحفظة بيتحطوا في رسالة واتساب اللي بيوصلها الطلب، وبيظهروا للعميل في السلة.</p>
+        <button class="btn primary" style="margin-top:14px" onclick="savePricing()">حفظ بيانات الدفع</button>
       </div>
       <div class="card" style="grid-column:1/-1">
         <h3><span class="dot"></span> التوصيل لجميع المحافظات</h3>
         <div class="swrow">
           <div class="tx">
             <b id="dlState">التوصيل لجميع المحافظات: مقفول</b>
-            <p class="hint">لما يبقى مقفول: الموقع مش بيقول أي حاجة عن الشحن، ومفيش اختيار محافظة في الطلب (زي دلوقتي بالظبط).</p>
-            <p class="hint">لما تفتحه: بيظهر سطر «شحن لجميع المحافظات» فوق في الشريط، وبيظهر للعميل اختيار «اختار المحافظة» في فورم الطلب، والمحافظة بتوصل في رسالة الواتساب.</p>
+            <p class="hint">لما يبقى مقفول: مفيش شحن خالص، ومفيش خانة عنوان للعميل في الطلب.</p>
+            <p class="hint">لما تفتحه: تحدد سعر الشحن لكل محافظة تحت، والعميل بيكتب عنوانه ومحافظته في الطلب، وسعر الشحن بيتضاف على إجمالي طلبه.</p>
           </div>
           <button id="dlSw" class="sw" onclick="toggleDelivery()" aria-label="التوصيل لجميع المحافظات"><span></span></button>
         </div>
-        <label style="margin-top:16px">عنوان المكتب / الاستلام (يظهر للعميل في السلة)</label>
-        <textarea id="dlAddr" rows="3" placeholder="مثال: شارع الجمهورية، أمام مسجد النور، أسيوط"></textarea>
-        <button class="btn primary" style="margin-top:12px" onclick="saveDeliveryAddr()">حفظ العنوان</button>
+        <div id="dlGovBox" style="display:none;margin-top:16px">
+          <label>سعر التوصيل لكل محافظة</label>
+          <p class="hint" style="margin-top:2px">اكتب سعر الشحن قدام كل محافظة. العميل بيشوف سعر محافظته في السلة وبيتضاف على إجمالي طلبه.</p>
+          <div id="dlGovRows" style="margin-top:8px"></div>
+          <button class="btn primary" style="margin-top:14px" onclick="saveGovPrices()">حفظ أسعار التوصيل</button>
+        </div>
       </div>
     </div>
   </section>
@@ -504,18 +502,26 @@ const SAMPLES = {
 };
 
 /* النماذج: بنحوّلها لمنتجات حقيقية في الأقسام */
-async function seedSamples(){
-  const cats=Object.keys(SAMPLES).filter(function(k){ return (SAMPLES[k]||[]).length; });
-  const busy=cats.filter(function(k){ return catMats(k).length>0; });
-  const msg = busy.length
-    ? 'الأقسام دي فيها منتجات بالفعل وهنتخطاها: '+busy.map(function(k){ return catInfo(k).n; }).join('، ')+'. نضيف النماذج في الأقسام التانية؟'
-    : 'هنضيف المنتجات النموذجية في أقسامها، وتقدر بعدها تعدّل السعر أو الاسم أو تمسحها. نكمّل؟';
-  if(!confirm(msg)) return;
-  let added=0;
+/* النماذج بتتحوّل لمنتجات حقيقية أوتوماتيك أول ما اللوحة تحمّل — صامت، مرة واحدة بس */
+let SAMPLING=false;
+async function autoSeedSamples(){
+  if(SAMPLING) return 0;
+  SAMPLING=true;
   try{
-    for(const cat of cats){
-      if(catMats(cat).length) continue;
-      const cid = await ensureCatCompany(cat);
+    let meta=null;
+    try{ const m=await db.collection('settings').doc('meta').get(); meta=m.exists?(m.data()||{}):null; }catch(e){ meta=null; }
+    if(meta && meta.samples===true) return 0;                                   /* اتعملت مرة واحدة خلاص */
+    if(meta && meta.samplesBusy && (Date.now()-Number(meta.samplesBusy))<180000) return 0; /* تاب تاني بيعملها دلوقتي */
+    const cats=Object.keys(SAMPLES).filter(function(k){ return (SAMPLES[k]||[]).length; });
+    const empty=cats.filter(function(k){ return catMats(k).length===0; });        /* الأقسام اللي فيها منتجات بنسيبها زي ما هي */
+    if(!empty.length){
+      try{ await db.collection('settings').doc('meta').set({samples:true, samplesAt:Date.now(), sampleCount:0},{merge:true}); }catch(e){}
+      return 0;
+    }
+    try{ await db.collection('settings').doc('meta').set({samplesBusy: Date.now()},{merge:true}); }catch(e){}
+    let added=0;
+    for(const cat of empty){
+      const cid=await ensureCatCompany(cat);
       for(const x of SAMPLES[cat]){
         await db.collection('companies').doc(cid).collection('materials').doc().set({
           name:x.t, category:cat, price:Number(x.p)||0, old:null, discount:null, desc:x.d||null,
@@ -524,12 +530,16 @@ async function seedSamples(){
         added++;
       }
     }
-    await loadCatalog(); renderCatalog();
-    toast(added? ('تمت إضافة '+added+' منتج — ظاهرين جوه أقسامهم') : 'مفيش أقسام فاضية تضيف فيها');
-  }catch(e){ toast('مشكلة في الإضافة: '+e.message); }
+    try{ await db.collection('settings').doc('meta').set({samples:true, samplesAt:Date.now(), sampleCount:added, samplesBusy:null},{merge:true}); }catch(e){}
+    if(added){ await loadCatalog(); renderCatalog(); }
+    return added;
+  }catch(e){
+    return 0;
+  }finally{ SAMPLING=false; }
 }
 
-function catInfo(id){ return CATLIST.find(function(c){ return c.id===id; })||{id:id,n:id,d:''}; }
+function catInfo(id){ return CATLIST.find(function(c){ return c.id===id; })
+  || DEF_CATS.find(function(c){ return c.id===id; }) || {id:id,n:id,d:''}; }
 function catMats(id){ return D.materials.filter(function(m){ return (m.category||'books')===id; }); }
 
 /* الأسماء القديمة لسه مستخدمة في أكواد تانية */
@@ -998,22 +1008,42 @@ function watchOrders(){
   }, function(err){ toast('مشكلة في الطلبات: '+err.message); });
 }
 
-let DL = {allGovs:false};
+let DL = {allGovs:false, govs:{}};
+const GOVS_ADM=['القاهرة','الجيزة','الإسكندرية','الدقهلية','الشرقية','المنوفية','القليوبية','البحيرة','الغربية','بورسعيد','دمياط','الإسماعيلية','السويس','كفر الشيخ','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح','شمال سيناء','جنوب سيناء'];
+function renderGovRows(){
+  const box=document.getElementById('dlGovRows'); if(!box) return;
+  const g=DL.govs||{};
+  box.innerHTML=GOVS_ADM.map(function(n,i){
+    const v=(g[n]!=null && g[n]!=='') ? g[n] : '';
+    return '<div style="display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid #efece8">'
+      + '<span style="flex:1;font-size:13.5px;font-weight:600;color:#2b2926">'+n+'</span>'
+      + '<input id="gv'+i+'" data-gov="'+n+'" type="number" inputmode="numeric" min="0" step="1" value="'+v+'" placeholder="0" style="width:96px;text-align:center;margin:0">'
+      + '<span style="font-size:12px;color:#6d6a67;min-width:28px">ج.م</span></div>';
+  }).join('');
+}
 function renderDelivery(){
   const sw=document.getElementById('dlSw'); if(!sw) return;
   const on=!!DL.allGovs;
   sw.className='sw'+(on?' on':'');
   const st=document.getElementById('dlState');
   if(st) st.textContent='التوصيل لجميع المحافظات: '+(on?'مفتوح':'مقفول');
-  const ad=document.getElementById('dlAddr');
-  if(ad) ad.value = DL.addr||'';
+  const box=document.getElementById('dlGovBox');
+  if(box){ box.style.display = on?'block':'none'; if(on) renderGovRows(); }
 }
-async function saveDeliveryAddr(){
-  const v=document.getElementById('dlAddr').value.trim();
-  DL.addr = v;
+async function saveGovPrices(){
+  const inputs=document.querySelectorAll('#dlGovRows input');
+  const govs={};
+  inputs.forEach(function(inp){
+    const g=inp.getAttribute('data-gov');
+    const raw=String(inp.value||'').trim();
+    if(raw==='') return;
+    const v=Number(raw);
+    if(!isNaN(v) && v>=0) govs[g]=v;
+  });
   try{
-    await db.collection('settings').doc('delivery').set({addr:v},{merge:true});
-    toast('تم حفظ عنوان المكتب');
+    await db.collection('settings').doc('delivery').set({govs:govs, allGovs:!!DL.allGovs},{merge:true});
+    DL.govs=govs;
+    toast('تم حفظ أسعار التوصيل');
   }catch(e){ toast('مشكلة في الحفظ: '+e.message); }
 }
 async function toggleDelivery(){
@@ -1035,7 +1065,7 @@ function renderPricing(){
 async function savePricing(){
   const g=Math.max(0,Math.min(100,Number(document.getElementById('prGeneral').value)||0));
   const instapay=document.getElementById('prInstapay').value.trim();
-  const wallet=document.getElementById('prWallet').value.trim();
+  const wallet=(document.getElementById('prWallet').value||'').replace(/[^0-9]/g,'');   /* رقم بس */
   try{
     await db.collection('settings').doc('pricing').set({general:g,instapay:instapay,wallet:wallet},{merge:true});
     PR={general:g,instapay:instapay,wallet:wallet};
@@ -1263,7 +1293,7 @@ async function loadSettings(){
     const h=await db.collection('settings').doc('home').get();
     if(h.exists) HM=h.data();
     const d=await db.collection('settings').doc('delivery').get();
-    DL = d.exists ? Object.assign({allGovs:false}, d.data()) : {allGovs:false};
+    DL = d.exists ? Object.assign({allGovs:false, govs:{}}, d.data()) : {allGovs:false, govs:{}};
     const cc=await db.collection('settings').doc('cats').get();
     const cl = cc.exists ? (cc.data()||{}).list : null;
     CATLIST = (Array.isArray(cl) && cl.length) ? cl : DEF_CATS.map(function(x){ return {id:x.id,n:x.n,d:x.d}; });
@@ -1280,6 +1310,7 @@ async function loadAll(){
   try{ did=await autoSeedIfEmpty(); }catch(e){}
   if(did) await loadCatalog();
   await loadSettings();
+  try{ await autoSeedSamples(); }catch(e){}
   render();
   watchOrders();
 }
