@@ -107,10 +107,8 @@ input[type=file]{padding:8px;font-size:12.5px;background:#fbfaf9}
 .subjhead .t{font-weight:800;font-size:14.5px}
 .subjhead .m{font-size:12px;color:#6d6a67;margin-top:2px}
 details.card summary::-webkit-details-marker{display:none}
-</style>
-</head>
-<body>
-<style>
+
+
 /* ---------- login ---------- */
 #loginModal{position:fixed;inset:0;background:#faf9f8;display:none;align-items:center;justify-content:center;padding:18px;z-index:80;overflow:auto}
 #loginModal.on{display:flex}
@@ -160,6 +158,7 @@ details.card summary::-webkit-details-marker{display:none}
 .spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .sect.on{display:block}
+
 </style>
 </head>
 <body>
@@ -186,6 +185,7 @@ details.card summary::-webkit-details-marker{display:none}
       <h2>أقسام المنتجات</h2>
       <p>كل أقسام الموقع هنا. «الكتب الخارجية» بتنقّل زي الموقع بالظبط: مرحلة ← صف ← ترم ← مادة ← كتب. وباقي الأقسام بتضيف فيها منتجات على طول.</p>
     </div>
+    <div id="seedNote" style="display:none;margin-bottom:14px"></div>
 
 
     <div class="card">
@@ -502,40 +502,113 @@ const SAMPLES = {
 };
 
 /* النماذج: بنحوّلها لمنتجات حقيقية في الأقسام */
-/* النماذج بتتحوّل لمنتجات حقيقية أوتوماتيك أول ما اللوحة تحمّل — صامت، مرة واحدة بس */
-let SAMPLING=false;
+/* النماذج بتتحوّل لمنتجات حقيقية أوتوماتيك أول ما اللوحة تحمّل */
+let SAMPLING=false, SEED_ERR='';
+function seedErrText(e){
+  const m=String((e && (e.code||e.message)) || e || '');
+  if(/permission|insufficient|unauth/i.test(m)) return 'الصلاحية مرفوضة — سجّل خروج وادخل تاني، ولو فضلت راجع قواعد Firebase';
+  if(/network|offline|unavailable|timeout/i.test(m)) return 'النت قطع في النص — جرّب تاني';
+  if(/quota|resource-exhausted|too many/i.test(m)) return 'الحد المسموح في Firebase خلص — جرّب بعد شوية';
+  if(/size|too large|exceeds/i.test(m)) return 'حجم الصور كبير على Firebase';
+  return m || 'خطأ مش معروف';
+}
+function renderSeedNote(){
+  const box=document.getElementById('seedNote'); if(!box) return;
+  if(SAMPLING){
+    box.style.cssText='display:block;margin-bottom:14px;padding:11px 13px;border:1px solid #e6dfd3;background:#fdf8ee;border-radius:12px;font-size:12.5px;font-weight:700;color:#7a5a12';
+    box.innerHTML='بنجهّز منتجات الأقسام… استنى ثانية وهتلاقيها ظهرت.';
+    return;
+  }
+  if(SEED_ERR){
+    box.style.cssText='display:block;margin-bottom:14px;padding:11px 13px;border:1px solid #f3c9c4;background:#fdf1f0;border-radius:12px;font-size:12.5px;font-weight:700;color:#a3241a';
+    box.innerHTML='مش عارف أحط المنتجات النموذجية: '+esc(SEED_ERR)
+      + ' <button class="btn sm" style="margin-top:8px" onclick="retrySamples()">جرّب تاني</button>';
+    return;
+  }
+  box.style.display='none'; box.innerHTML='';
+}
+async function markSamples(n){
+  try{ await db.collection('settings').doc('meta').set({samples:true, samplesAt:Date.now(), sampleCount:n, samplesBusy:null},{merge:true}); }catch(e){}
+}
 async function autoSeedSamples(){
   if(SAMPLING) return 0;
-  SAMPLING=true;
+  SAMPLING=true; SEED_ERR='';
+  let added=0;
   try{
+    renderSeedNote();
     let meta=null;
-    try{ const m=await db.collection('settings').doc('meta').get(); meta=m.exists?(m.data()||{}):null; }catch(e){ meta=null; }
-    if(meta && meta.samples===true) return 0;                                   /* اتعملت مرة واحدة خلاص */
-    if(meta && meta.samplesBusy && (Date.now()-Number(meta.samplesBusy))<180000) return 0; /* تاب تاني بيعملها دلوقتي */
+    try{ const m=await db.collection('settings').doc('meta').get(); meta=m.exists?(m.data()||{}):null; }catch(e){}
     const cats=Object.keys(SAMPLES).filter(function(k){ return (SAMPLES[k]||[]).length; });
-    const empty=cats.filter(function(k){ return catMats(k).length===0; });        /* الأقسام اللي فيها منتجات بنسيبها زي ما هي */
-    if(!empty.length){
-      try{ await db.collection('settings').doc('meta').set({samples:true, samplesAt:Date.now(), sampleCount:0},{merge:true}); }catch(e){}
-      return 0;
-    }
-    try{ await db.collection('settings').doc('meta').set({samplesBusy: Date.now()},{merge:true}); }catch(e){}
-    let added=0;
+    const empty=cats.filter(function(k){ return catMats(k).length===0; });
+    const done=!!(meta && meta.samples===true);
+    const allEmpty=cats.length>0 && empty.length===cats.length;
+    /* خلصت خلاص — إلا لو العلامة متسجلة والمنتجات مش موجودة خالص (محاولة سابقة فشلت) */
+    if(done && !(allEmpty && !meta.samplesRetry)) return 0;
+    if(!done && meta && meta.samplesBusy && (Date.now()-Number(meta.samplesBusy))<60000) return 0;
+    if(!empty.length){ if(!done) await markSamples(0); return 0; }
+    if(done){ try{ await db.collection('settings').doc('meta').set({samplesRetry:true},{merge:true}); }catch(e){} }
+    try{ await db.collection('settings').doc('meta').set({samplesBusy:Date.now()},{merge:true}); }catch(e){}
     for(const cat of empty){
       const cid=await ensureCatCompany(cat);
       for(const x of SAMPLES[cat]){
-        await db.collection('companies').doc(cid).collection('materials').doc().set({
+        const ref=db.collection('companies').doc(cid).collection('materials').doc();
+        await ref.set({
           name:x.t, category:cat, price:Number(x.p)||0, old:null, discount:null, desc:x.d||null,
           cover:x.img||null, order:Date.now()+added, stage:null, grade:null, subject:null, term:null
         });
+        /* بنضيفها في الذاكرة على طول عشان تظهر من غير ما نستنى تحميل تاني */
+        D.materials.push({id:ref.id, company:cid, name:x.t, category:cat, price:Number(x.p)||0,
+                          desc:x.d||null, cover:x.img||null, order:Date.now()+added});
         added++;
       }
     }
-    try{ await db.collection('settings').doc('meta').set({samples:true, samplesAt:Date.now(), sampleCount:added, samplesBusy:null},{merge:true}); }catch(e){}
-    if(added){ await loadCatalog(); renderCatalog(); }
+    await markSamples(added);
     return added;
   }catch(e){
-    return 0;
-  }finally{ SAMPLING=false; }
+    SEED_ERR = seedErrText(e);
+    try{ await db.collection('settings').doc('meta').set({samplesBusy:null},{merge:true}); }catch(_e){}
+    return added;
+  }finally{
+    SAMPLING=false;
+    try{ renderCatalog(); }catch(e){}
+    if(added){
+      loadCatalog().then(function(){ try{ renderCatalog(); }catch(e){} }).catch(function(){});
+    }
+  }
+}
+/* مسار يدوي: يحط منتجات قسم واحد بس (لو القسم فاضي) */
+async function seedCat(cat){
+  const list=SAMPLES[cat]||[]; if(!list.length) return 0;
+  if(catMats(cat).length) return toast('القسم فيه منتجات بالفعل');
+  let added=0;
+  try{
+    const cid=await ensureCatCompany(cat);
+    for(const x of list){
+      const ref=db.collection('companies').doc(cid).collection('materials').doc();
+      await ref.set({
+        name:x.t, category:cat, price:Number(x.p)||0, old:null, discount:null, desc:x.d||null,
+        cover:x.img||null, order:Date.now()+added, stage:null, grade:null, subject:null, term:null
+      });
+      D.materials.push({id:ref.id, company:cid, name:x.t, category:cat, price:Number(x.p)||0,
+                        desc:x.d||null, cover:x.img||null, order:Date.now()+added});
+      added++;
+    }
+    SEED_ERR='';
+    renderCatalog();
+    toast('تمت إضافة '+added+' منتج');
+    loadCatalog().then(function(){ try{ renderCatalog(); }catch(e){} }).catch(function(){});
+    return added;
+  }catch(e){
+    SEED_ERR=seedErrText(e); renderSeedNote();
+    toast('مش عارف أضيف: '+SEED_ERR);
+    return added;
+  }
+}
+async function retrySamples(){
+  SEED_ERR=''; SAMPLING=false;
+  try{ await db.collection('settings').doc('meta').set({samples:false, samplesRetry:true, samplesBusy:null},{merge:true}); }catch(e){}
+  await autoSeedSamples();
+  renderCatalog();
 }
 
 function catInfo(id){ return CATLIST.find(function(c){ return c.id===id; })
@@ -583,8 +656,10 @@ function catCardsHtml(){
         <div class="cacts">
           <button class="btn sm" onclick="event.stopPropagation();document.getElementById('cf-${c.id}').click()">تغيير الصورة</button>
           <input type="file" id="cf-${c.id}" accept="image/*" hidden onchange="pickCatImage(this,'${c.id}')">
-          ${c.id==='books'?'':`<button class="btn sm" onclick="event.stopPropagation();addProduct('${c.id}')">إضافة منتج</button>
-          <button class="btn sm red" onclick="event.stopPropagation();delCategory('${c.id}')">حذف</button>`}
+          ${c.id==='books'
+            ? `<button class="btn sm" onclick="event.stopPropagation();openCategory('books')">إضافة كتاب</button>`
+            : `<button class="btn sm" onclick="event.stopPropagation();addProduct('${c.id}')">إضافة منتج</button>
+               <button class="btn sm red" onclick="event.stopPropagation();delCategory('${c.id}')">حذف</button>`}
         </div>
       </div></div>`;
   }).join('')+'</div>';
@@ -645,11 +720,17 @@ function productsHtml(cat){
   const items=catMats(cat);
   let h='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">'
     + '<button class="btn primary" onclick="addProduct(\''+cat+'\')">+ إضافة منتج</button></div>';
-  if(!items.length) return h+'<div class="empty">مفيش منتجات في القسم ده لسه.</div>';
+  if(!items.length){
+    const canSeed = !!(SAMPLES[cat] && SAMPLES[cat].length);
+    return h+'<div class="empty">مفيش منتجات في القسم ده لسه.'
+      + (canSeed? '<div style="margin-top:10px"><button class="btn sm" onclick="seedCat(\''+cat+'\')">حط المنتجات النموذجية هنا</button></div>' : '')
+      + '</div>';
+  }
   return h+items.map(matRowHtml).join('');
 }
 function renderCatalog(){
   const body=document.getElementById('catBody'); if(!body) return;
+  try{ renderSeedNote(); }catch(e){}
   const crumb=document.getElementById('catCrumb'), acts=document.getElementById('catActions');
   if(!V.cat){
     crumb.textContent='الأقسام ('+CATLIST.length+')';
