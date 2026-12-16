@@ -54,6 +54,12 @@ input[type=file]{padding:8px;font-size:12.5px;background:#fbfaf9}
 .co .del{margin-inline-start:auto}
 .mats{display:flex;flex-direction:column;gap:9px}
 .mat{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:11px;background:#fff}
+.drag-h{width:26px;height:30px;border:1px solid #e3ded9;background:#faf9f8;border-radius:8px;color:#8d8781;
+  font-size:15px;line-height:1;cursor:grab;touch-action:none;flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:0}
+.drag-h:active{cursor:grabbing;background:#f0eeeb}
+[data-sortable-item].dragging{opacity:.9;box-shadow:0 12px 24px rgba(20,20,20,.18);border-color:#c9c4bf;background:#fffdf6}
+body.dragging-on{user-select:none;-webkit-user-select:none}
+.sortable-hint{font-size:12px;color:#6d6a67;margin:-4px 0 12px}
 .mat .cv{width:40px;height:52px;border-radius:7px;object-fit:cover;border:1px solid var(--line);background:#fbfaf9;flex:0 0 auto}
 .mat .t{font-size:13.5px;font-weight:800;line-height:1.45}
 .mat .m{font-size:11.5px;color:var(--mut);margin-top:2px}
@@ -99,7 +105,7 @@ input[type=file]{padding:8px;font-size:12.5px;background:#fbfaf9}
 .navbtn .cnt{background:#f3f1ee;color:#6d6a67;border-radius:99px;font-size:11px;font-weight:800;padding:2px 7px}
 .subjblock{border:1px solid #eae7e3;border-radius:16px;padding:12px;margin-bottom:12px;background:#fcfbfa}
 .subjblock .mat{flex-wrap:wrap}
-.subjblock .mat>div:nth-child(2){flex:1 1 130px;min-width:110px}
+.subjblock .mat>div.tx{flex:1 1 130px;min-width:110px}
 .subjblock .mat .acts{flex:0 0 auto}
 @media(max-width:520px){.subjblock .mat .acts{flex:1 1 100%;justify-content:flex-start;margin-top:4px}
   .subjblock .mat .pr{margin-inline-start:0}}
@@ -232,20 +238,23 @@ details.card summary::-webkit-details-marker{display:none}
         <button class="btn primary" style="margin-top:14px" onclick="savePricing()">حفظ بيانات الدفع</button>
       </div>
       <div class="card" style="grid-column:1/-1">
-        <h3><span class="dot"></span> التوصيل لجميع المحافظات</h3>
+        <h3><span class="dot"></span> التوصيل</h3>
         <div class="swrow">
           <div class="tx">
-            <b id="dlState">التوصيل لجميع المحافظات: مقفول</b>
-            <p class="hint">لما يبقى مقفول: مفيش شحن خالص، ومفيش خانة عنوان للعميل في الطلب.</p>
-            <p class="hint">لما تفتحه: تحدد سعر الشحن لكل محافظة تحت، والعميل بيكتب عنوانه ومحافظته في الطلب، وسعر الشحن بيتضاف على إجمالي طلبه.</p>
+            <b id="dlState">التوصيل: مقفول</b>
+            <p class="hint">لما يبقى مقفول: مفيش أي حاجة للتوصيل بتظهر للعميل (لا استلام ولا مناطق ولا عنوان).</p>
+            <p class="hint">لما تفتحه: العميل بيختار «استلام من المكتبة» أو «توصيل للبيت داخل مدينة السادات فقط»، ولو اختار التوصيل بيختار منطقته وسعرها بيتضاف على إجمالي طلبه.</p>
           </div>
           <button id="dlSw" class="sw" onclick="toggleDelivery()" aria-label="التوصيل لجميع المحافظات"><span></span></button>
         </div>
-        <div id="dlGovBox" style="display:none;margin-top:16px">
-          <label>سعر التوصيل لكل محافظة</label>
-          <p class="hint" style="margin-top:2px">اكتب سعر الشحن قدام كل محافظة. العميل بيشوف سعر محافظته في السلة وبيتضاف على إجمالي طلبه.</p>
-          <div id="dlGovRows" style="margin-top:8px"></div>
-          <button class="btn primary" style="margin-top:14px" onclick="saveGovPrices()">حفظ أسعار التوصيل</button>
+        <div id="dlAreaBox" style="display:none;margin-top:16px">
+          <label>مناطق التوصيل (مدينة السادات)</label>
+          <p class="hint" style="margin-top:2px">اكتب اسم المنطقة وسعر التوصيل بتاعها. العميل بيختار منطقته في الطلب وسعرها بيتضاف على إجمالي طلبه.</p>
+          <div id="dlAreaRows" style="margin-top:10px"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+            <button class="btn" onclick="addAreaRow()">+ إضافة منطقة</button>
+            <button class="btn primary" onclick="saveAreas()">حفظ المناطق</button>
+          </div>
         </div>
       </div>
     </div>
@@ -318,6 +327,7 @@ details.card summary::-webkit-details-marker{display:none}
   <div id="matBookFields">
     <label>الشركة (السلسلة)</label>
     <select id="matCo"></select>
+    <button class="btn sm" style="margin-top:8px" onclick="openCompany(null)">+ شركة جديدة (بلوجو)</button>
     <div class="row">
       <div><label>المرحلة الدراسية</label><select id="matStage" onchange="fillGrades()"></select></div>
       <div><label>الصف</label><select id="matGrade"></select></div>
@@ -330,9 +340,9 @@ details.card summary::-webkit-details-marker{display:none}
   <label>سطر تحت الاسم (اختياري)</label>
   <input id="matDesc" placeholder="مثال: نسخة أصلية — غلاف مقوى">
   <div class="row">
-    <div><label>السعر بعد (جنيه)</label>
-      <input id="matPrice" type="number" min="0" step="5" placeholder="150"></div>
     <div><label>السعر قبل (جنيه)</label>
+      <input id="matPrice" type="number" min="0" step="5" placeholder="150"></div>
+    <div><label>السعر بعد (جنيه)</label>
       <input id="matOld" type="number" min="0" step="5" placeholder="170 — اختياري"></div>
   </div>
   <p class="hint" style="margin-top:-4px">«السعر قبل» بيظهر رمادي ومشطوب على شمال «السعر بعد». لو سيبته فاضي مايظهرش أي سعر قديم.</p>
@@ -414,7 +424,7 @@ const GOVS=['القاهرة','الجيزة','الإسكندرية','الدقهل
 let auth=null, db=null, unsubOrders=null;
 let D={companies:[],materials:[],orders:[]};
 let sel=null, editCo=null, editMat=null, tmpImg={co:null,mat:null}, quickCo=null;
-let DV={govs:{},default:40,freeFrom:600}, CT={}, HM={};
+let CT={}, HM={};
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),2600); }
@@ -611,9 +621,80 @@ async function retrySamples(){
   renderCatalog();
 }
 
+/* ---------- ترتيب بالسحب (ماوس وموبايل) ---------- */
+let DRAG=null;
+function dragStart(e){
+  const h=e.target && e.target.closest ? e.target.closest('.drag-h') : null;
+  if(!h) return;
+  const item=h.closest('[data-sortable-item]');
+  if(!item || !item.parentElement) return;
+  e.preventDefault();
+  DRAG={item:item, cont:item.parentElement, kind:h.getAttribute('data-kind')||'books'};
+  item.classList.add('dragging');
+  document.body.classList.add('dragging-on');
+  try{ h.setPointerCapture(e.pointerId); }catch(_e){}
+}
+function dragMove(e){
+  if(!DRAG) return;
+  e.preventDefault();
+  const cont=DRAG.cont, y=e.clientY;
+  const items=[].slice.call(cont.querySelectorAll('[data-sortable-item]'));
+  let ref=null;
+  for(let i=0;i<items.length;i++){
+    const it=items[i];
+    if(it===DRAG.item) continue;
+    const r=it.getBoundingClientRect();
+    if(y < r.top + r.height/2){ ref=it; break; }
+  }
+  if(ref) cont.insertBefore(DRAG.item, ref);
+  else cont.appendChild(DRAG.item);
+}
+function dragEnd(){
+  if(!DRAG) return;
+  const d=DRAG; DRAG=null;
+  d.item.classList.remove('dragging');
+  document.body.classList.remove('dragging-on');
+  const ids=[].slice.call(d.cont.querySelectorAll('[data-sortable-item]')).map(function(x){ return x.getAttribute('data-id'); });
+  if(d.kind==='subjects') saveSubjectOrder(ids);
+  else saveBookOrder(ids);
+}
+async function saveBookOrder(ids){
+  try{
+    for(let i=0;i<ids.length;i++){
+      const m=D.materials.find(function(x){ return x.id===ids[i]; });
+      if(!m) continue;
+      m.sortIx=i+1;
+      await db.collection('companies').doc(m.company).collection('materials').doc(m.id).set({sortIx:i+1},{merge:true});
+    }
+    renderCatalog();
+    toast('تم حفظ الترتيب');
+  }catch(e){ toast('مشكلة في حفظ الترتيب: '+e.message); }
+}
+async function saveSubjectOrder(ids){
+  try{
+    ids.forEach(function(key,i){
+      SUBJ.forEach(function(s){
+        if(s.key===key && s.g===V.grade && Number(s.term)===Number(V.term)) s.ord=i+1;
+      });
+    });
+    await saveSubjects();
+    renderCatalog();
+    toast('تم حفظ الترتيب');
+  }catch(e){ toast('مشكلة في حفظ الترتيب: '+e.message); }
+}
 function catInfo(id){ return CATLIST.find(function(c){ return c.id===id; })
   || DEF_CATS.find(function(c){ return c.id===id; }) || {id:id,n:id,d:''}; }
-function catMats(id){ return D.materials.filter(function(m){ return (m.category||'books')===id; }); }
+function catMats(id){
+  return D.materials.filter(function(m){ return (m.category||'books')===id; })
+    .map(function(m,i){ return {m:m, i:i}; })
+    .sort(function(x,y){
+      const a=x.m.sortIx, b=y.m.sortIx;
+      if(a==null && b==null) return x.i-y.i;
+      if(a==null) return 1;
+      if(b==null) return -1;
+      return Number(a)-Number(b);
+    }).map(function(x){ return x.m; });
+}
 
 /* الأسماء القديمة لسه مستخدمة في أكواد تانية */
 function renderCompanies(){ renderCatalog(); }
@@ -633,12 +714,14 @@ function priceCell(m){
     ? `<s style="color:#a3a09c;font-weight:600;font-size:11px">${Number(m.price||0).toLocaleString('en-US')} ج.م</s><br><b>${f.toLocaleString('en-US')} ج.م</b><br><span style="font-size:10.5px;color:#d21c1c;font-weight:800">خصم ${d}٪</span>`
     : `<b>${Number(m.price||0).toLocaleString('en-US')} ج.م</b>`;
 }
-function matRowHtml(m){
+function matRowHtml(m, drag){
   const isBook=(m.category||'books')==='books';
   const sub = isBook ? (subjName(m.subject)+' — الترم '+(Number(m.term)===2?'الثاني':'الأول')) : (m.desc||'منتج');
-  return `<div class="mat" onclick="openMaterial('${m.id}')" style="cursor:pointer" title="اضغط للتعديل">
+  const handle = drag ? `<button class="drag-h" data-kind="books" onclick="event.stopPropagation()" title="اسحب لتغيير الترتيب" aria-label="تحريك">⠿</button>` : '';
+  return `<div class="mat"${drag?' data-sortable-item data-id="'+m.id+'"':''} onclick="openMaterial('${m.id}')" style="cursor:pointer" title="اضغط للتعديل">
+    ${handle}
       ${m.cover?`<img class="cv" src="${m.cover}" alt="" loading="lazy" decoding="async">`:`<div class="cv" style="display:flex;align-items:center;justify-content:center;color:#c9c4bf;font-size:10px">لا صورة</div>`}
-      <div><div class="t">${esc(m.name)}</div><div class="m">${esc(sub)}</div></div>
+      <div class="tx"><div class="t">${esc(m.name)}</div><div class="m">${esc(sub)}</div></div>
       <div class="pr">${priceCell(m)}</div>
       <div class="acts">
         <button class="btn sm" onclick="event.stopPropagation();openMaterial('${m.id}')">تعديل</button>
@@ -686,9 +769,16 @@ function termBtnsHtml(){
 }
 function subjListFor(g,term){
   const out=[];
-  SUBJ.forEach(function(s){
-    if(s.g===g && Number(s.term)===Number(term)) out.push({key:s.key, name:s.name, sub:s.sub||''});
-  });
+  SUBJ.filter(function(s){ return s.g===g && Number(s.term)===Number(term); })
+    .map(function(s,i){ return {s:s, i:i}; })
+    .sort(function(x,y){
+      const a=x.s.ord, b=y.s.ord;
+      if(a==null && b==null) return x.i-y.i;
+      if(a==null) return 1;
+      if(b==null) return -1;
+      return Number(a)-Number(b);
+    })
+    .forEach(function(x){ out.push({key:x.s.key, name:x.s.name, sub:x.s.sub||''}); });
   catMats('books').forEach(function(m){
     if(m.grade!==g || Number(m.term)!==Number(term) || !m.subject) return;
     if(!out.some(function(x){ return x.key===m.subject; }))
@@ -702,17 +792,20 @@ function subjectsHtml(){
   let h='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">'
     + '<button class="btn primary" onclick="openSubjectModal()">+ إضافة مادة</button></div>';
   if(!list.length && !books.length) return h+'<div class="empty">مفيش مواد في الترم ده لسه — ابدأ بـ «إضافة مادة».</div>';
+  h+='<p class="sortable-hint">اسحب اليد ⠿ جنب أي مادة أو كتاب عشان تغيّر ترتيبه — الترتيب بيتحفظ ويظهر على الموقع.</p>';
   list.forEach(function(s){
     const bs=books.filter(function(m){ return m.subject===s.key; });
-    h+='<div class="subjblock"><div class="subjhead">'
+    h+='<div class="subjblock" data-sortable-item data-id="'+s.key+'"><div class="subjhead">'
+      + '<button class="drag-h" data-kind="subjects" title="اسحب لتغيير ترتيب المادة" aria-label="تحريك">⠿</button>'
       + '<div><div class="t">'+esc(s.name)+'</div>'
       + (s.sub? '<div class="m">'+esc(s.sub)+'</div>' : '<div class="m" style="color:#c0bbb6">من غير سطر تحت الاسم</div>')
       + '</div><div class="acts">'
       + '<button class="btn sm" onclick="addBook(\''+s.key+'\')">+ إضافة كتاب</button>'
       + '<button class="btn sm" onclick="openSubjectModal(\''+s.key+'\')">تعديل المادة</button>'
       + '</div></div>'
-      + (bs.length? bs.map(matRowHtml).join('') : '<div class="empty" style="margin:2px 0 4px">مفيش كتب في المادة دي لسه.</div>')
-      + '</div>';
+      + '<div data-sortable="books">'
+      + (bs.length? bs.map(function(m){ return matRowHtml(m,true); }).join('') : '<div class="empty" style="margin:2px 0 4px">مفيش كتب في المادة دي لسه.</div>')
+      + '</div></div>';
   });
   return h;
 }
@@ -726,7 +819,7 @@ function productsHtml(cat){
       + (canSeed? '<div style="margin-top:10px"><button class="btn sm" onclick="seedCat(\''+cat+'\')">حط المنتجات النموذجية هنا</button></div>' : '')
       + '</div>';
   }
-  return h+items.map(matRowHtml).join('');
+  return h+items.map(function(m){ return matRowHtml(m); }).join('');
 }
 function renderCatalog(){
   const body=document.getElementById('catBody'); if(!body) return;
@@ -841,7 +934,12 @@ async function saveCompany(){
       await ref.set({name:name, logo:tmpImg.co||null, color:COLORS[D.companies.length%COLORS.length], order:Date.now()});
       sel=ref.id;
     }
-    await loadCatalog(); closeModal('mCo'); render(); toast('تم الحفظ — ظاهر على الموقع');
+    await loadCatalog();
+    closeModal('mCo');
+    const matOpen=document.getElementById('mMat').classList.contains('on');
+    if(matOpen){ fillCompanySelect(sel); }
+    render();
+    toast(matOpen? 'تمت إضافة الشركة — اختارها من القائمة' : 'تم الحفظ — ظاهر على الموقع');
   }catch(e){ toast('مشكلة في الحفظ: '+e.message); }
 }
 async function delCompany(id){
@@ -865,6 +963,11 @@ async function quickLogo(input){
   }catch(e){ toast('مشكلة في الحفظ: '+e.message); }
 }
 
+function fillCompanySelect(selectedId){
+  const co=document.getElementById('matCo'); if(!co) return;
+  co.innerHTML = D.companies.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  if(selectedId && D.companies.some(function(c){ return c.id===selectedId; })) co.value=selectedId;
+}
 function fillGrades(){
   const st=document.getElementById('matStage').value;
   document.getElementById('matGrade').innerHTML=(GRADES[st]||[]).map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('');
@@ -882,9 +985,7 @@ function openMaterial(id, ctx){
   document.getElementById('matBookFields').style.display = isBook?'block':'none';
   document.getElementById('matName').value = editMat? (editMat.name||'') : '';
   document.getElementById('matDesc').value = editMat? (editMat.desc||'') : '';
-  const co=document.getElementById('matCo');
-  co.innerHTML = D.companies.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
-  if(editMat && editMat.company) co.value=editMat.company;
+  fillCompanySelect(editMat && editMat.company ? editMat.company : null);
   document.getElementById('matStage').innerHTML = STAGES.map(st=>`<option value="${st.id}">${st.n}</option>`).join('');
   document.getElementById('matStage').value = editMat? (editMat.stage||'p') : (matCtx.stage||'p');
   fillGrades();
@@ -1064,7 +1165,7 @@ function renderOrders(){
         <b>${esc(o.name||'—')}</b>
         <span class="pr">${Number(o.total||0).toLocaleString('en-US')} ج.م</span>
       </div>
-      <div class="om">${ordDate(o)} · ${esc(o.gov||'—')} · ${esc(o.phone||'')} · ${esc(o.payName||'')}</div>
+      <div class="om">${ordDate(o)} · ${esc(o.pickup? (o.pickup==='home' ? ('توصيل — '+(o.area||'منطقة غير محددة')) : 'استلام من المكتبة') : (o.gov||'—'))} · ${esc(o.phone||'')} · ${esc(o.payName||'')}</div>
       <div class="ob">${items||'—'}
         <div style="margin-top:6px;color:#6d6a67">${o.beforeDiscount!=null?`قبل الخصم: ${Number(o.beforeDiscount).toLocaleString('en-US')} ج.م — الخصم: ${Number(o.discount||0).toLocaleString('en-US')} ج.م<br>`:''}${o.payName?'طريقة الدفع: '+esc(o.payName):''}${o.notes?'<br>ملاحظات: '+esc(o.notes):''}</div>
         ${o.payProof?`<div style="margin-top:8px"><a href="${o.payProof}" target="_blank" rel="noopener"><img src="${o.payProof}" alt="صورة التحويل" style="width:78px;height:78px;object-fit:cover;border-radius:10px;border:1px solid #e3ded9"></a><div style="font-size:11.5px;color:#6d6a67;margin-top:4px">صورة التحويل (اضغط للتكبير)</div></div>`:''}
@@ -1089,43 +1190,63 @@ function watchOrders(){
   }, function(err){ toast('مشكلة في الطلبات: '+err.message); });
 }
 
-let DL = {allGovs:false, govs:{}};
-const GOVS_ADM=['القاهرة','الجيزة','الإسكندرية','الدقهلية','الشرقية','المنوفية','القليوبية','البحيرة','الغربية','بورسعيد','دمياط','الإسماعيلية','السويس','كفر الشيخ','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح','شمال سيناء','جنوب سيناء'];
-function renderGovRows(){
-  const box=document.getElementById('dlGovRows'); if(!box) return;
-  const g=DL.govs||{};
-  box.innerHTML=GOVS_ADM.map(function(n,i){
-    const v=(g[n]!=null && g[n]!=='') ? g[n] : '';
-    return '<div style="display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid #efece8">'
-      + '<span style="flex:1;font-size:13.5px;font-weight:600;color:#2b2926">'+n+'</span>'
-      + '<input id="gv'+i+'" data-gov="'+n+'" type="number" inputmode="numeric" min="0" step="1" value="'+v+'" placeholder="0" style="width:96px;text-align:center;margin:0">'
-      + '<span style="font-size:12px;color:#6d6a67;min-width:28px">ج.م</span></div>';
+let DL = {allGovs:false, areas:[]};
+function newAreaId(){ return 'a_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
+function areasFromInputs(){
+  const rows=document.querySelectorAll('#dlAreaRows .area-row');
+  const out=[];
+  rows.forEach(function(r){
+    const nm=(r.querySelector('.a-name').value||'').trim();
+    if(!nm) return;
+    const pr=Number(r.querySelector('.a-price').value);
+    out.push({id:r.getAttribute('data-id')||newAreaId(), name:nm, price:(isFinite(pr)&&pr>0)?pr:0});
+  });
+  return out;
+}
+function renderAreaRows(){
+  const box=document.getElementById('dlAreaRows'); if(!box) return;
+  const list=DL.areas||[];
+  if(!list.length){ box.innerHTML='<div class="empty" style="margin:0">مفيش مناطق لسه — دوس «+ إضافة منطقة».</div>'; return; }
+  box.innerHTML=list.map(function(x){
+    return '<div class="area-row" data-id="'+esc(x.id||newAreaId())+'" style="display:flex;gap:8px;align-items:center;margin-bottom:8px">'
+      + '<input class="a-name" value="'+esc(x.name||'')+'" placeholder="اسم المنطقة" style="flex:1;margin:0">'
+      + '<input class="a-price" type="number" inputmode="numeric" min="0" step="1" value="'+(x.price!=null&&x.price!==''?x.price:'')+'" placeholder="0" style="width:88px;margin:0;text-align:center">'
+      + '<span style="font-size:12px;color:#6d6a67">ج.م</span>'
+      + '<button class="btn sm red" onclick="delAreaRow(this)">حذف</button></div>';
   }).join('');
+}
+function addAreaRow(){
+  DL.areas = areasFromInputs();
+  DL.areas.push({id:newAreaId(), name:'', price:''});
+  renderAreaRows();
+  const rows=document.querySelectorAll('#dlAreaRows .area-row');
+  const last=rows[rows.length-1];
+  if(last){ const inp=last.querySelector('.a-name'); if(inp) inp.focus(); }
+}
+function delAreaRow(btn){
+  const row=btn.closest('.area-row');
+  const id=row? row.getAttribute('data-id') : '';
+  const nm=row? (row.querySelector('.a-name').value||'').trim() : '';
+  if(nm && !confirm('تحذف منطقة «'+nm+'»؟')) return;
+  DL.areas = areasFromInputs().filter(function(x){ return x.id!==id; });
+  renderAreaRows();
+}
+async function saveAreas(){
+  const areas=areasFromInputs();
+  try{
+    await db.collection('settings').doc('delivery').set({areas:areas, allGovs:!!DL.allGovs},{merge:true});
+    DL.areas=areas; renderAreaRows();
+    toast('تم حفظ المناطق');
+  }catch(e){ toast('مشكلة في الحفظ: '+e.message); }
 }
 function renderDelivery(){
   const sw=document.getElementById('dlSw'); if(!sw) return;
   const on=!!DL.allGovs;
   sw.className='sw'+(on?' on':'');
   const st=document.getElementById('dlState');
-  if(st) st.textContent='التوصيل لجميع المحافظات: '+(on?'مفتوح':'مقفول');
-  const box=document.getElementById('dlGovBox');
-  if(box){ box.style.display = on?'block':'none'; if(on) renderGovRows(); }
-}
-async function saveGovPrices(){
-  const inputs=document.querySelectorAll('#dlGovRows input');
-  const govs={};
-  inputs.forEach(function(inp){
-    const g=inp.getAttribute('data-gov');
-    const raw=String(inp.value||'').trim();
-    if(raw==='') return;
-    const v=Number(raw);
-    if(!isNaN(v) && v>=0) govs[g]=v;
-  });
-  try{
-    await db.collection('settings').doc('delivery').set({govs:govs, allGovs:!!DL.allGovs},{merge:true});
-    DL.govs=govs;
-    toast('تم حفظ أسعار التوصيل');
-  }catch(e){ toast('مشكلة في الحفظ: '+e.message); }
+  if(st) st.textContent='التوصيل: '+(on?'مفتوح':'مقفول');
+  const box=document.getElementById('dlAreaBox');
+  if(box){ box.style.display = on?'block':'none'; if(on) renderAreaRows(); }
 }
 async function toggleDelivery(){
   DL.allGovs = !DL.allGovs;
@@ -1374,7 +1495,8 @@ async function loadSettings(){
     const h=await db.collection('settings').doc('home').get();
     if(h.exists) HM=h.data();
     const d=await db.collection('settings').doc('delivery').get();
-    DL = d.exists ? Object.assign({allGovs:false, govs:{}}, d.data()) : {allGovs:false, govs:{}};
+    DL = d.exists ? Object.assign({allGovs:false, areas:[]}, d.data()) : {allGovs:false, areas:[]};
+    if(!Array.isArray(DL.areas)) DL.areas=[];
     const cc=await db.collection('settings').doc('cats').get();
     const cl = cc.exists ? (cc.data()||{}).list : null;
     CATLIST = (Array.isArray(cl) && cl.length) ? cl : DEF_CATS.map(function(x){ return {id:x.id,n:x.n,d:x.d}; });
@@ -1396,6 +1518,10 @@ async function loadAll(){
   watchOrders();
 }
 
+document.addEventListener('pointerdown', dragStart, {passive:false});
+document.addEventListener('pointermove', dragMove, {passive:false});
+document.addEventListener('pointerup', dragEnd);
+document.addEventListener('pointercancel', dragEnd);
 boot();
 </script>
 </body></html>
