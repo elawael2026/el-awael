@@ -57,8 +57,13 @@ input[type=file]{padding:8px;font-size:12.5px;background:#fbfaf9}
 .drag-h{width:26px;height:30px;border:1px solid #e3ded9;background:#faf9f8;border-radius:8px;color:#8d8781;
   font-size:15px;line-height:1;cursor:grab;touch-action:none;flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:0}
 .drag-h:active{cursor:grabbing;background:#f0eeeb}
-[data-sortable-item].dragging{opacity:.9;box-shadow:0 12px 24px rgba(20,20,20,.18);border-color:#c9c4bf;background:#fffdf6}
-body.dragging-on{user-select:none;-webkit-user-select:none}
+.drag-ph{width:100%;border:1.5px dashed #ddd6ce;border-radius:12px;background:#fbfaf8;flex:0 0 auto;box-sizing:border-box}
+[data-sortable-item].dragging{position:fixed;z-index:999;margin:0!important;pointer-events:none;opacity:.96;
+  box-shadow:0 18px 34px rgba(20,20,20,.22);border-color:#c9c4bf;background:#fffdf6;
+  transform-origin:center center;transition:box-shadow .15s ease,opacity .15s ease;will-change:transform}
+[data-sortable-item].settling{transition:transform .19s cubic-bezier(.2,.7,.3,1),box-shadow .19s ease,opacity .19s ease}
+body.dragging-on{user-select:none;-webkit-user-select:none;cursor:grabbing}
+@media (prefers-reduced-motion: reduce){[data-sortable-item]{transition:none!important}}
 .sortable-hint{font-size:12px;color:#6d6a67;margin:-4px 0 12px}
 .mat .cv{width:40px;height:52px;border-radius:7px;object-fit:cover;border:1px solid var(--line);background:#fbfaf9;flex:0 0 auto}
 .mat .t{font-size:13.5px;font-weight:800;line-height:1.45}
@@ -622,42 +627,93 @@ async function retrySamples(){
 }
 
 /* ---------- ترتيب بالسحب (ماوس وموبايل) ---------- */
-let DRAG=null;
+let DRAG=null, DRAG_JUST=false;
+const SORT_EASE='cubic-bezier(.2,.7,.3,1)', SORT_MS=190;
+function sortKids(cont, skip){
+  return [].slice.call(cont.children).filter(function(el){
+    return el.hasAttribute('data-sortable-item') && el!==skip;
+  });
+}
 function dragStart(e){
   const h=e.target && e.target.closest ? e.target.closest('.drag-h') : null;
   if(!h) return;
   const item=h.closest('[data-sortable-item]');
   if(!item || !item.parentElement) return;
   e.preventDefault();
-  DRAG={item:item, cont:item.parentElement, kind:h.getAttribute('data-kind')||'books'};
+  const cont=item.parentElement, r=item.getBoundingClientRect(), cs=getComputedStyle(item);
+  /* مكان فاضي بياخد حجم الكارت، والكارت نفسه بيتشال من التخطيط ويمشي مع الإصبع */
+  const ph=document.createElement('div');
+  ph.className='drag-ph';
+  ph.style.height=r.height+'px';
+  ph.style.marginTop=cs.marginTop;
+  ph.style.marginBottom=cs.marginBottom;
+  cont.insertBefore(ph,item);
   item.classList.add('dragging');
+  item.style.width=r.width+'px';
+  item.style.left=r.left+'px';
+  item.style.top=r.top+'px';
+  item.style.transform='translate3d(0,0,0) scale(1.03)';
   document.body.classList.add('dragging-on');
+  DRAG={item:item, cont:cont, ph:ph, kind:h.getAttribute('data-kind')||'books',
+        ids0:sortKids(cont).map(function(x){ return x.getAttribute('data-id'); }).join('|'),
+        x0:e.clientX, y0:e.clientY, dx:0, dy:0};
   try{ h.setPointerCapture(e.pointerId); }catch(_e){}
+}
+/* بتنقل المكان الفاضي وتزحزح الباقي بحركة ناعمة (FLIP) */
+function movePh(d, ref){
+  const cont=d.cont;
+  const kids=sortKids(cont, d.item);
+  const before=new Map();
+  kids.forEach(function(el){ before.set(el, el.getBoundingClientRect().top); });
+  if(ref) cont.insertBefore(d.ph, ref); else cont.appendChild(d.ph);
+  kids.forEach(function(el){
+    const b=before.get(el), a=el.getBoundingClientRect().top, delta=b-a;
+    if(Math.abs(delta)<0.5) return;
+    el.style.transition='none';
+    el.style.transform='translate3d(0,'+delta+'px,0)';
+    void el.offsetHeight;
+    el.style.transition='transform '+SORT_MS+'ms '+SORT_EASE;
+    el.style.transform='translate3d(0,0,0)';
+    clearTimeout(el.__sortT);
+    el.__sortT=setTimeout(function(){ el.style.transition=''; el.style.transform=''; }, SORT_MS+40);
+  });
 }
 function dragMove(e){
   if(!DRAG) return;
   e.preventDefault();
-  const cont=DRAG.cont, y=e.clientY;
-  /* العناصر المباشرة بس — مش اللي جوّه عناصر تانية (مواد جوه بلوك مادة مثلًا) */
-  const items=[].slice.call(cont.children).filter(function(el){ return el.hasAttribute('data-sortable-item'); });
+  const d=DRAG;
+  d.dx=e.clientX-d.x0; d.dy=e.clientY-d.y0;
+  d.item.style.transform='translate3d('+d.dx+'px,'+d.dy+'px,0) scale(1.03)';
+  /* أقرب مكان بين الإخوة حسب مكان الإصبع */
+  const kids=sortKids(d.cont, d.item);
   let ref=null;
-  for(let i=0;i<items.length;i++){
-    const it=items[i];
-    if(it===DRAG.item) continue;
-    const r=it.getBoundingClientRect();
-    if(y < r.top + r.height/2){ ref=it; break; }
+  for(let i=0;i<kids.length;i++){
+    const r=kids[i].getBoundingClientRect();
+    if(e.clientY < r.top + r.height/2){ ref=kids[i]; break; }
   }
-  if(ref) cont.insertBefore(DRAG.item, ref);
-  else cont.appendChild(DRAG.item);
+  if(ref){ if(d.ph.nextElementSibling!==ref) movePh(d, ref); }
+  else if(d.ph.nextElementSibling) movePh(d, null);
 }
 function dragEnd(){
   if(!DRAG) return;
   const d=DRAG; DRAG=null;
-  d.item.classList.remove('dragging');
   document.body.classList.remove('dragging-on');
-  const ids=[].slice.call(d.cont.querySelectorAll('[data-sortable-item]')).map(function(x){ return x.getAttribute('data-id'); });
-  if(d.kind==='subjects') saveSubjectOrder(ids);
-  else saveBookOrder(ids);
+  const ir=d.item.getBoundingClientRect(), pr=d.ph.getBoundingClientRect();
+  const dx=d.dx+(pr.left-ir.left), dy=d.dy+(pr.top-ir.top);
+  d.item.classList.add('settling');
+  d.item.style.transform='translate3d('+dx+'px,'+dy+'px,0) scale(1)';
+  d.item.style.opacity='1';
+  setTimeout(function(){
+    d.item.classList.remove('dragging','settling');
+    d.item.style.cssText='';
+    if(d.ph.parentNode) d.ph.parentNode.insertBefore(d.item, d.ph);
+    if(d.ph.parentNode) d.ph.parentNode.removeChild(d.ph);
+    const ids=sortKids(d.cont).map(function(x){ return x.getAttribute('data-id'); });
+    DRAG_JUST=true; setTimeout(function(){ DRAG_JUST=false; }, 320);
+    if(ids.join('|')===d.ids0) return;   /* مفيش تغيير — بلاش كتابة في قاعدة البيانات */
+    if(d.kind==='subjects') saveSubjectOrder(ids);
+    else saveBookOrder(ids);
+  }, SORT_MS);
 }
 async function saveBookOrder(ids){
   try{
@@ -975,6 +1031,7 @@ function fillGrades(){
   document.getElementById('matGrade').innerHTML=(GRADES[st]||[]).map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('');
 }
 function openMaterial(id, ctx){
+  if(DRAG_JUST) return;   /* لسه مسحوب — مش ضغطة */
   editMat = id ? D.materials.find(m=>m.id===id) : null;
   if(editMat){
     matCtx={mode:((editMat.category||'books')==='books')?'book':'product', cat:(editMat.category||'books'),
