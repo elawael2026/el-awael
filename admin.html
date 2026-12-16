@@ -638,7 +638,8 @@ function dragMove(e){
   if(!DRAG) return;
   e.preventDefault();
   const cont=DRAG.cont, y=e.clientY;
-  const items=[].slice.call(cont.querySelectorAll('[data-sortable-item]'));
+  /* العناصر المباشرة بس — مش اللي جوّه عناصر تانية (مواد جوه بلوك مادة مثلًا) */
+  const items=[].slice.call(cont.children).filter(function(el){ return el.hasAttribute('data-sortable-item'); });
   let ref=null;
   for(let i=0;i<items.length;i++){
     const it=items[i];
@@ -819,7 +820,8 @@ function productsHtml(cat){
       + (canSeed? '<div style="margin-top:10px"><button class="btn sm" onclick="seedCat(\''+cat+'\')">حط المنتجات النموذجية هنا</button></div>' : '')
       + '</div>';
   }
-  return h+items.map(function(m){ return matRowHtml(m); }).join('');
+  return h+'<p class="sortable-hint">اسحب اليد ⠿ جنب أي منتج عشان تغيّر ترتيبه — الترتيب بيتحفظ ويظهر على الموقع.</p>'
+    + items.map(function(m){ return matRowHtml(m,true); }).join('');
 }
 function renderCatalog(){
   const body=document.getElementById('catBody'); if(!body) return;
