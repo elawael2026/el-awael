@@ -1534,10 +1534,14 @@ function orderMessage(){
     L.push('▪️ الإجمالي الكلي: '+egMoney(t.grand));
   }
   L.push('');
-  L.push('💰 طريقة الدفع:');
-  if(S.pay==='insta') L.push(CONFIG.instapay ? String(CONFIG.instapay) : 'لسه مش متسجل — كلمنا على واتساب');
-  else if(S.pay==='wallet') L.push(CONFIG.wallet ? String(CONFIG.wallet) : 'لسه مش متسجل — كلمنا على واتساب');
-  else L.push('الدفع عند الاستلام');
+  const payName = (PAYMENTS.find(p=>p.id===S.pay)||PAYMENTS[0]).n;
+  if(S.pay==='insta'){
+    L.push('💰 طريقة الدفع: '+payName+' - اللينك: '+(CONFIG.instapay ? String(CONFIG.instapay) : 'لسه مش متسجل — كلمنا على واتساب'));
+  }else if(S.pay==='wallet'){
+    L.push('💰 طريقة الدفع: '+payName+' - رقم المحفظة: '+(CONFIG.wallet ? String(CONFIG.wallet) : 'لسه مش متسجل — كلمنا على واتساب'));
+  }else{
+    L.push('💰 طريقة الدفع: '+payName);
+  }
   L.push('');
   L.push('👤 بيانات العميل:');
   L.push('▪️ الاسم: '+c.name);
