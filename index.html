@@ -573,17 +573,6 @@ html[data-theme="dark"] .smpimg{background:#fff;border-color:#2f2c2a}
 .subjcard .sub{display:block;font-size:11.5px;color:#6d6a67;font-weight:600;margin-top:5px;text-align:center;line-height:1.5}
 </style>
 <style>
-.paybox{margin-top:12px;border:1.5px dashed #e3ded9;border-radius:14px;padding:12px;background:#fdfcfb}
-.payrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:10px}
-.payrow span{color:#6d6a67;font-weight:700}
-.payrow b{font-weight:800;word-break:break-all;text-align:left}
-.payrow b a{color:var(--red);text-decoration:none}
-.proofrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.proofthumb{width:54px;height:54px;border-radius:10px;object-fit:cover;border:1px solid #e3ded9}
-.payhint{margin:9px 0 0;font-size:11.5px;color:#8f8b87;line-height:1.7}
-.proofnote{margin:10px 0 12px;background:#fbf7f2;border:1px solid #f0e6da;border-radius:12px;padding:9px 12px;font-size:12.5px;color:#6d6a67;line-height:1.7}
-html[data-theme="dark"] .paybox{background:#1b1917;border-color:#2f2c2a}
-html[data-theme="dark"] .proofnote{background:#221e1a;border-color:#332d28;color:#a8a4a0}
 </style>
 </head>
 <body>
@@ -827,8 +816,8 @@ const stName  = id => (STAGES.find(x=>x.id===id)||{}).name||'';
 const termName = t => Number(t)===2 ? 'الثاني' : 'الأول';
 const PAYMENTS = [
   {id:'cod', n:'الدفع عند الاستلام', d:'تدفع لما تستلم الكتاب من المكتبة'},
-  {id:'insta', n:'إنستاباي', d:'تحويل على إنستاباي وتبعتهولنا على واتساب'},
-  {id:'wallet', n:'محفظة إلكترونية', d:'فودافون كاش على رقم المكتبة'}
+  {id:'insta', n:'إنستاباي', d:'حوّل على إنستاباي وابعت التحويل على واتساب'},
+  {id:'wallet', n:'محفظة إلكترونية', d:'فودافون كاش على رقم المكتبة، وابعت التحويل على واتساب'}
 ];
 
 const S = { view:'home', cat:'books', stage:null, grade:null, term:null, series:null, subject:null, item:null, qty:1,
@@ -1455,20 +1444,6 @@ function renderCart(){
         </div>
       </div>
     </div>`;}).join('');
-  const needProof = (S.pay==='insta' || S.pay==='wallet');
-  const payRef = S.pay==='insta' ? (CONFIG.instapay||'') : (S.pay==='wallet' ? (CONFIG.wallet||'') : '');
-  const payBox = needProof ? `<div class="paybox">
-      <div class="payrow"><span>${S.pay==='insta'?'لينك إنستاباي':'رقم المحفظة'}</span>
-        <b>${payRef ? (S.pay==='insta'
-            ? `<a href="${esc(payRef)}" target="_blank" rel="noopener">${esc(payRef)}</a>`
-            : `<span dir="ltr">${esc(payRef)}</span>`) : 'لسه مش متسجل — كلمنا على واتساب'}</b></div>
-      <div class="proofrow">
-        <input type="file" id="fProof" accept="image/*" hidden onchange="pickProof(this)">
-        <button class="btn btn-ghost" onclick="document.getElementById('fProof').click()">${PROOF?'استبدل صورة التحويل':'ارفع صورة التحويل'}</button>
-        ${PROOF?`<img class="proofthumb" src="${PROOF.data}" alt="">`:''}
-      </div>
-      <p class="payhint">حوّل المبلغ على ${S.pay==='insta'?'إنستاباي':'المحفظة'} الأول، وبعدين ارفع صورة التحويل — بتروح مع الطلب على واتساب.</p>
-    </div>` : '';
   const payOpts=PAYMENTS.map(p=>`
     <label class="payopt ${S.pay===p.id?'on':''}" onclick="setPay('${p.id}')">
       <span class="rd"></span><span><b>${esc(p.n)}</b><span class="d">${esc(p.d)}</span></span></label>`).join('');
@@ -1518,7 +1493,6 @@ function renderCart(){
       <div class="box" style="margin-top:14px">
         <h3><span class="dot"></span> طريقة الدفع</h3>
         <div class="pay">${payOpts}</div>
-        ${payBox}
       </div>
       <div style="margin-top:14px">
         <button class="wa" onclick="submitOrder()">${ICON.wa} إتمام الطلب عبر واتساب</button>
@@ -1537,49 +1511,6 @@ function saveOrder(o){
     o.status='new';
     db.collection('orders').add(o).catch(function(){});
   }catch(e){}
-}
-let PROOF=null, PROOF_SENT=false;
-function compressImg(file, max, q){
-  return new Promise(function(res){
-    const r=new FileReader();
-    r.onload=function(){
-      const img=new Image();
-      img.onload=function(){
-        const sc=Math.min(1, (max||900)/Math.max(img.width,img.height));
-        const c=document.createElement('canvas');
-        c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc);
-        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-        try{ res(c.toDataURL('image/webp', q||0.8)); }catch(e){ res(null); }
-      };
-      img.onerror=function(){ res(null); };
-      img.src=r.result;
-    };
-    r.onerror=function(){ res(null); };
-    r.readAsDataURL(file);
-  });
-}
-function pickProof(input){
-  const f=input.files&&input.files[0]; if(!f) return;
-  compressImg(f, 900, 0.8).then(function(d){
-    if(!d){ toast('مش عارفين نقرا الصورة دي — جرّب صورة تانية'); return; }
-    PROOF={data:d, name:'transfer.webp'};
-    renderCart();
-    toast('صورة التحويل جاهزة');
-  });
-}
-function clearProof(){ PROOF=null; renderCart(); }
-async function shareProof(text){
-  try{
-    if(PROOF && navigator.canShare && window.File){
-      const blob = await (await fetch(PROOF.data)).blob();
-      const file = new File([blob], 'transfer.webp', {type: blob.type||'image/webp'});
-      if(navigator.canShare({files:[file]})){
-        await navigator.share({files:[file], text:text});
-        return true;
-      }
-    }
-  }catch(e){}
-  return false;
 }
 function egMoney(n){ return Number(n||0).toLocaleString('en-US')+' جنيه'; }
 function orderMessage(){
@@ -1607,7 +1538,6 @@ function orderMessage(){
   if(S.pay==='insta') L.push(CONFIG.instapay ? String(CONFIG.instapay) : 'لسه مش متسجل — كلمنا على واتساب');
   else if(S.pay==='wallet') L.push(CONFIG.wallet ? String(CONFIG.wallet) : 'لسه مش متسجل — كلمنا على واتساب');
   else L.push('الدفع عند الاستلام');
-  if((S.pay==='insta'||S.pay==='wallet') && PROOF) L.push('▪️ تم إرسال صورة التحويل');
   L.push('');
   L.push('👤 بيانات العميل:');
   L.push('▪️ الاسم: '+c.name);
@@ -1626,7 +1556,6 @@ function submitOrder(){
   if(!/^01[0125][0-9]{8}$/.test((c.phone||'').trim())) bad.push(['fPhone','رقم الموبايل لازم ١١ رقم ويبدأ بـ 01']);
   if(CONFIG.allGovs && (c.pickup||'store')==='home' && !c.area) bad.push(['fArea','اختار المنطقة الأول']);
   if(CONFIG.allGovs && (c.pickup||'store')==='home' && (!c.addr || c.addr.trim().length<6)) bad.push(['fAddr','اكتب عنوانك بالتفصيل']);
-  if((S.pay==='insta'||S.pay==='wallet') && !PROOF) bad.push(['fProof','ارفع صورة التحويل الأول']);
   if(bad.length){
     const el=document.getElementById(bad[0][0]);
     if(el){ el.style.borderColor='var(--red)'; el.focus(); el.scrollIntoView({block:'center',behavior:'smooth'}); }
@@ -1635,29 +1564,18 @@ function submitOrder(){
   S.orderId='AW-'+Math.floor(10000+Math.random()*89999);
   S.orderLink=waLink();
   const _t=cartTotal();
-  const needProof=(S.pay==='insta'||S.pay==='wallet');
   saveOrder({
     orderId:S.orderId, name:c.name.trim(), phone:c.phone.trim(), pickup:(c.pickup||'store'),
     area:(c.pickup==='home' && areaOf(c.area) ? areaOf(c.area).name : ''),
     notes:(c.notes||'').trim(), pay:S.pay, payName:(PAYMENTS.find(p=>p.id===S.pay)||PAYMENTS[0]).n,
-    payProof: (needProof && PROOF) ? PROOF.data : null,
     addr:(c.addr||'').trim(), ship:_t.ship,
     items:S.cart.map(function(i){ return {title:i.title, price:i.price, orig:i.orig, qty:i.qty, series:i.it.s,
       grade:((i.it.cat||'books')==='books') ? gName(i.it.g) : '', term:i.it.term,
       cat:(i.it.cat||'books'), desc:i.it.desc||''}; }),
     beforeDiscount:_t.orig, discount:_t.saved, total:_t.grand
   });
-  if(needProof && PROOF){
-    shareProof(orderMessage()).then(function(ok){
-      if(!ok) window.open(S.orderLink,'_blank');
-      PROOF_SENT = ok;
-      nav('done');
-    });
-  }else{
-    window.open(S.orderLink,'_blank');
-    PROOF_SENT=false;
-    nav('done');
-  }
+  window.open(S.orderLink,'_blank');
+  nav('done');
 }
 function renderDone(){
   const t=cartTotal();
@@ -1666,7 +1584,6 @@ function renderDone(){
     <h2>طلبك جاهز على واتساب</h2>
     <p>لو واتساب مفتحش لوحده، دوس الزرار تحت — الرسالة فيها طلبك وبياناتك.</p>
     <div class="ord">رقم الطلب: <b>${esc(S.orderId||'—')}</b><br>الإجمالي: <b>${money(t.grand)}</b> — ${esc((PAYMENTS.find(p=>p.id===S.pay)||PAYMENTS[0]).n)}</div>
-    ${PROOF?`<div class="proofnote">${PROOF_SENT?'صورة التحويل اتبعتت مع الرسالة.':'لو صورة التحويل مش اتبعتت مع الرسالة، ارفعها في نفس محادثة واتساب.'}</div>`:''}
     <a class="btn btn-green btn-block" href="${esc(S.orderLink||'#')}" target="_blank" rel="noopener">${ICON.wa} افتح واتساب تاني</a>
     <div style="height:10px"></div>
     <button class="btn btn-ghost btn-block" onclick="startOver()">ارجع للرئيسية</button>
