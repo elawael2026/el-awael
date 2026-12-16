@@ -434,18 +434,36 @@ let CT={}, HM={};
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),2600); }
 let _openModal=null;
+let MODAL_Z=50, MODAL_STACK=[];
 function openModal(id){
   const el=document.getElementById(id); if(!el) return;
+  el.style.zIndex=String(++MODAL_Z);   /* الأحدث دايماً فوق */
   el.classList.add('on');
+  if(MODAL_STACK.indexOf(id)<0) MODAL_STACK.push(id);
   _openModal=id;
   try{ history.pushState({modal:id}, ''); }catch(e){}
 }
 function closeModal(id, fromPop){
-  const el=document.getElementById(id); if(el) el.classList.remove('on');
-  if(fromPop){ if(_openModal===id) _openModal=null; return; }
-  const was=_openModal;
-  _openModal=null;
-  if(was===id){ try{ history.back(); }catch(e){} }   /* نشيل حالة الفتح من التاريخ */
+  const el=document.getElementById(id);
+  const ix=MODAL_STACK.lastIndexOf(id);
+  if(fromPop){
+    if(el) el.classList.remove('on');
+    if(ix>=0) MODAL_STACK.splice(ix,1);
+    _openModal=MODAL_STACK.length ? MODAL_STACK[MODAL_STACK.length-1] : null;
+    return;
+  }
+  if(ix<0){ if(el) el.classList.remove('on'); return; }
+  if(ix!==MODAL_STACK.length-1){    /* نافذة تحت نافذة تانية: تتقفل لوحدها من غير رجوع */
+    MODAL_STACK.splice(ix,1);
+    if(el) el.classList.remove('on');
+    _openModal=MODAL_STACK.length ? MODAL_STACK[MODAL_STACK.length-1] : null;
+    return;
+  }
+  try{ history.back(); }catch(e){  /* نشيل حالة الفتح من التاريخ — والقفل بيحصل في popstate */
+    MODAL_STACK.pop();
+    if(el) el.classList.remove('on');
+    _openModal=MODAL_STACK.length ? MODAL_STACK[MODAL_STACK.length-1] : null;
+  }
 }
 document.addEventListener('keydown', function(e){
   if(e.key==='Escape' && _openModal){ closeModal(_openModal); }
@@ -459,9 +477,10 @@ function admBack(){
   backToCats();
 }
 window.addEventListener('popstate', function(){
-  if(_openModal){
-    const id=_openModal; _openModal=null;
+  if(MODAL_STACK.length){
+    const id=MODAL_STACK.pop();
     const el=document.getElementById(id); if(el) el.classList.remove('on');
+    _openModal=MODAL_STACK.length ? MODAL_STACK[MODAL_STACK.length-1] : null;
     return;
   }
   if(NAV_DEPTH>0) NAV_DEPTH--;
