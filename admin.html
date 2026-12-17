@@ -69,7 +69,16 @@ body.dragging-on{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .mat .t{font-size:13.5px;font-weight:800;line-height:1.45}
 .mat .m{font-size:11.5px;color:var(--mut);margin-top:2px}
 .mat .pr{margin-inline-start:auto;font-size:14px;font-weight:800;color:var(--green);white-space:nowrap}
-.mat .acts{display:flex;gap:6px}
+.mat .acts{display:flex;gap:6px;align-items:center}
+.avwrap{display:inline-flex;align-items:center;gap:7px;margin-inline-end:2px}
+.avlab{font-size:11.5px;font-weight:800;color:#1f6b1a;white-space:nowrap}
+.avlab.off{color:#a31616}
+.sw.sm2{width:40px;height:22px;border-radius:11px}
+.sw.sm2 span{width:16px;height:16px;top:3px;left:3px;box-shadow:0 1px 2px rgba(0,0,0,.22)}
+.sw.sm2.out{background:#d21c1c}
+.sw.sm2.out span{left:21px}
+.mat.out{background:#fdfafa;border-color:#f1dcdc}
+.mat.out .t{color:#6d6a67}
 .empty{border:1px dashed #ddd8d3;border-radius:12px;padding:22px;text-align:center;color:#9a9793;font-size:13px}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:#141414;color:#fff;padding:11px 18px;border-radius:99px;font-size:13px;font-weight:700;opacity:0;transition:.22s;pointer-events:none;z-index:60}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -93,6 +102,8 @@ body.dragging-on{user-select:none;-webkit-user-select:none;cursor:grabbing}
   .sw span{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;
     box-shadow:0 1px 3px rgba(0,0,0,.28);transition:left .18s}
   .sw.on{background:#1f6b1a}
+  .sw.out{background:#d21c1c}
+  .sw.out span{left:28px}
   .sw.on span{left:28px}
 .catgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
 .catcardA{border:1px solid #eae7e3;border-radius:16px;overflow:hidden;background:#fff;display:flex;flex-direction:column;cursor:pointer;transition:box-shadow .16s,border-color .16s,transform .16s}
@@ -354,6 +365,11 @@ details.card summary::-webkit-details-marker{display:none}
   <label>خصم خاص (%)</label>
   <input id="matDisc" type="number" min="0" max="100" step="1" placeholder="اتركه فاضي = الخصم العام">
   <p class="hint" style="margin-top:-4px">الخصم بيتحسب على «السعر بعد». سيب الخصم فاضي عشان ياخد الخصم العام، وحط 0 لو عايزه من غير خصم خالص.</p>
+  <div class="swrow" style="margin:16px 0 4px">
+    <div class="tx"><b>غير متوفر</b>
+      <div class="hint" style="margin:0">شغّله لو المنتج خلص: هيظهر للعميل «غير متوفر» ومش هيقدر يضيفه للسلة. وهو مقفول مفيش أي حاجة بتظهر على المنتج.</div></div>
+    <button id="matOut" class="sw" onclick="toggleMatOut()" aria-label="غير متوفر" aria-pressed="false"><span></span></button>
+  </div>
   <label>الصورة</label>
   <div class="upbox" onclick="document.getElementById('matCover').click()">
     <img id="matPrev" style="display:none" alt="">
@@ -428,7 +444,7 @@ const GOVS=['القاهرة','الجيزة','الإسكندرية','الدقهل
 
 let auth=null, db=null, unsubOrders=null;
 let D={companies:[],materials:[],orders:[]};
-let sel=null, editCo=null, editMat=null, tmpImg={co:null,mat:null}, quickCo=null;
+let sel=null, editCo=null, editMat=null, tmpImg={co:null,mat:null}, quickCo=null, matOut=false;
 let CT={}, HM={};
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -794,17 +810,36 @@ function matRowHtml(m, drag){
   const isBook=(m.category||'books')==='books';
   const sub = isBook ? (subjName(m.subject)+' — الترم '+(Number(m.term)===2?'الثاني':'الأول')) : (m.desc||'منتج');
   const handle = drag ? `<button class="drag-h" data-kind="books" onclick="event.stopPropagation()" title="اسحب لتغيير الترتيب" aria-label="تحريك">⠿</button>` : '';
-  return `<div class="mat"${drag?' data-sortable-item data-id="'+m.id+'"':''} onclick="openMaterial('${m.id}')" style="cursor:pointer" title="اضغط للتعديل">
+  return `<div class="mat${m.outOfStock===true?' out':''}"${drag?' data-sortable-item data-id="'+m.id+'"':''} onclick="openMaterial('${m.id}')" style="cursor:pointer" title="اضغط للتعديل">
     ${handle}
       ${m.cover?`<img class="cv" src="${m.cover}" alt="" loading="lazy" decoding="async">`:`<div class="cv" style="display:flex;align-items:center;justify-content:center;color:#c9c4bf;font-size:10px">لا صورة</div>`}
       <div class="tx"><div class="t">${esc(m.name)}</div><div class="m">${esc(sub)}</div></div>
       <div class="pr">${priceCell(m)}</div>
       <div class="acts">
+        <span class="avwrap" title="شغّله لو المنتج مش متوفر">
+          <button class="sw sm2${m.outOfStock===true?' out':''}" onclick="event.stopPropagation();toggleOut('${m.id}')" aria-label="غير متوفر" aria-pressed="${m.outOfStock===true?'true':'false'}"><span></span></button>
+          <span class="avlab${m.outOfStock===true?' off':''}">${m.outOfStock===true?'غير متوفر':'متوفر'}</span>
+        </span>
         <button class="btn sm" onclick="event.stopPropagation();openMaterial('${m.id}')">تعديل</button>
         <button class="btn sm red" onclick="event.stopPropagation();delMaterial('${m.id}')">حذف</button>
       </div>
     </div>`;
 }
+async function toggleOut(id){
+  const m=D.materials.find(function(x){ return x.id===id; }); if(!m) return;
+  const next = (m.outOfStock!==true);   /* نشغّل «غير متوفر» */
+  m.outOfStock = next; renderCatalog();
+  try{
+    await db.collection('companies').doc(m.company).collection('materials').doc(id).set({outOfStock:next},{merge:true});
+    toast(next? 'المنتج بقى «غير متوفر» على الموقع' : 'المنتج رجع متوفر على الموقع');
+  }catch(e){ m.outOfStock=!next; renderCatalog(); toast('مشكلة في الحفظ: '+e.message); }
+}
+function syncOutSw(){
+  const b=document.getElementById('matOut'); if(!b) return;
+  b.classList.toggle('out', !!matOut);
+  b.setAttribute('aria-pressed', matOut?'true':'false');
+}
+function toggleMatOut(){ matOut=!matOut; syncOutSw(); }
 function catCardsHtml(){
   if(!CATLIST.length) return '<div class="empty">مفيش أقسام لسه — ابدأ بـ «إضافة قسم».</div>';
   return '<div class="catgrid">'+CATLIST.map(function(c){
@@ -1080,6 +1115,8 @@ function openMaterial(id, ctx){
   const dd=document.getElementById('matDisc');
   dd.value = editMat && editMat.discount!==null && editMat.discount!==undefined ? editMat.discount : '';
   tmpImg.mat = editMat? editMat.cover : null;
+  matOut = !!(editMat && editMat.outOfStock===true);
+  syncOutSw();
   const prev=document.getElementById('matPrev');
   if(tmpImg.mat){ prev.src=tmpImg.mat; prev.style.display='block'; } else { prev.removeAttribute('src'); prev.style.display='none'; }
   openModal('mMat');
@@ -1099,7 +1136,7 @@ async function saveMaterial(){
     let company = isBook ? document.getElementById('matCo').value : null;
     if(!company) company = await ensureCatCompany(matCtx.cat||'books');
     const rec={name:name, category:matCtx.cat||'books', price:price, discount:disc, old:oldPrice,
-               desc:desc||null, cover:tmpImg.mat||null, order:Date.now()};
+               desc:desc||null, cover:tmpImg.mat||null, outOfStock:!!matOut, order:Date.now()};
     if(isBook){
       rec.stage=document.getElementById('matStage').value;
       rec.grade=document.getElementById('matGrade').value;
