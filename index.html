@@ -389,9 +389,9 @@ footer .note{border-top:1px solid var(--line);margin-top:22px;padding-top:13px;f
 .poster .p-strip{position:absolute;top:0;inset-inline:0;height:8px;z-index:1;
   background:linear-gradient(90deg,#d21c1c 0 34%,#12306b 34% 67%,#f2b705 67% 100%)}
 .poster-tx{position:relative;z-index:3;padding-bottom:132px}
-.poster-logo{height:50px;width:auto;background:#fff;border-radius:14px;padding:6px 12px;margin:0 auto 10px;display:block;
-  box-shadow:0 8px 20px rgba(18,48,107,.16)}
-.poster h1{color:#12306b;font-size:20px;line-height:1.45;margin:6px 0 0;font-weight:800}
+.poster-logo{height:84px;width:auto;max-width:86%;margin:0 auto 12px;display:block;
+  filter:drop-shadow(0 8px 16px rgba(18,48,107,.18))}
+.poster h1{color:#12306b;font-size:20px;line-height:1.45;margin:9px 0 0;font-weight:800}
 .poster h1 em{color:#d21c1c;font-style:normal}
 .poster .off{position:relative;display:inline-flex;align-items:baseline;gap:6px;color:#fff;
   background:linear-gradient(180deg,#e62727,#bd1414);padding:9px 18px;margin:13px 0 0;border-radius:10px;
@@ -401,11 +401,17 @@ footer .note{border-top:1px solid var(--line);margin-top:22px;padding-top:13px;f
   border:9px solid #ad1313;transform:translateY(-50%)}
 .poster .off:before{inset-inline-start:-13px;border-inline-start-color:transparent}
 .poster .off:after{inset-inline-end:-13px;border-inline-end-color:transparent}
-.poster .p-hand{display:block;width:fit-content;margin:11px auto 0;font-size:14px;font-weight:800;color:#0f4c9c;
-  transform:rotate(-4deg);border-bottom:3px solid #d21c1c;padding-bottom:2px}
 .poster .off-tag{display:none}
-.poster-cta{margin-top:13px;background:#d21c1c;color:#fff;border:0;border-radius:12px;padding:12px 30px;font-size:15px;
+.poster-ctas{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:20px}
+.poster-cta{margin-top:0;background:#d21c1c;color:#fff;border:0;border-radius:12px;padding:12px 30px;font-size:15px;
   box-shadow:0 12px 24px rgba(210,28,28,.3)}
+.poster-cta:hover{background:#bd1414}
+.poster-wa{background:var(--green);color:#fff;border:0;border-radius:12px;padding:12px 24px;font-size:14.5px;
+  text-decoration:none;box-shadow:0 12px 24px rgba(31,107,26,.26)}
+.poster-wa:hover{background:var(--green-s)}
+.poster-wa svg{width:18px;height:18px;flex:0 0 18px}
+@media(max-width:599px){.poster-cta,.poster-wa{min-width:206px}}
+@media(min-width:600px){.poster-ctas{flex-direction:row;justify-content:center;gap:12px}}
 .p-kid{position:absolute;bottom:0;z-index:2;width:auto;pointer-events:none;
   filter:drop-shadow(0 6px 12px rgba(18,48,107,.18))}
 .p-girl{inset-inline-end:-20px;height:212px}
@@ -418,15 +424,16 @@ html[data-theme="dark"] .p-wave .w2{fill:#121212}
   .poster{min-height:432px;padding:30px 40px 0;display:flex;align-items:flex-start;justify-content:center}
   .poster .p-strip{height:10px}
   .poster-tx{max-width:560px;margin:0 auto;padding:6px 0 0}
-  .poster-logo{height:62px;margin-bottom:14px}
+  .poster-logo{height:118px;margin-bottom:16px}
   .poster h1{font-size:33px;line-height:1.4}
   .poster h1 br.hbr{display:none}
   .poster .off-flow{display:none}
   .poster .off-tag{display:inline-flex;position:absolute;inset-inline-end:2.5%;top:47%;margin:0;z-index:6;
     font-size:14px;padding:12px 22px;transform:rotate(-6deg)}
   .poster .off-tag b{font-size:30px}
-  .poster .p-hand{font-size:17px;margin-top:14px}
-  .poster-cta{margin-top:16px;padding:14px 38px;font-size:16px}
+  .poster-ctas{margin-top:24px}
+  .poster-cta{margin-top:0;padding:14px 34px;font-size:16px}
+  .poster-wa{padding:14px 28px;font-size:15.5px}
   .p-girl{height:378px;inset-inline-end:6px}
   .p-boy{height:402px;inset-inline-start:6px}
   .p-wave{height:52px}
@@ -535,6 +542,16 @@ html[data-theme="dark"] .p-wave .w2{fill:#121212}
 .tag2{display:inline-block;background:#fdf3f3;border:1px solid #f3d4d4;color:#a31616;border-radius:999px;
   padding:2px 8px;font-size:10px;font-weight:700;white-space:nowrap}
 .tag2.yr{background:#f0f7ee;border-color:#dcecd8;color:#1f6b1a}
+.tag2.out{background:#fef3e2;border-color:#f2d9ae;color:#9a5a05}
+.chip.out{background:#fef3e2;border-color:#f2d9ae;color:#9a5a05;font-weight:800}
+.btn.is-off{opacity:.42;box-shadow:none!important;cursor:not-allowed}
+.btn.is-off:active{transform:none}
+.outnote{display:inline-flex;align-items:center;gap:7px;margin:0;font-size:12.5px;font-weight:800;color:#9a5a05;
+  background:#fef3e2;border:1px solid #f2d9ae;border-radius:999px;padding:7px 13px}
+.outnote svg{width:15px;height:15px;flex:0 0 15px}
+.outrow{display:flex;justify-content:flex-end;margin-top:14px}
+.line2 .tag2.out,.ci .ctl .tag2.out{margin-inline-start:auto}
+.toast>div.warn svg{color:#ff9d9d}
 .fchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:8px}
 .fchip{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;
   font-size:12.5px;font-weight:700;color:#4a4a4a;white-space:nowrap}
@@ -614,8 +631,13 @@ html[data-theme="dark"] .smpimg{background:#fff;border-color:#2f2c2a}
         <div class="poster-tx">
           <img class="poster-logo" id="posterLogo" alt="الأوائل للخدمات المدرسية">
           <h1>كل ما تحتاجه من كتب خارجية وأدوات مدرسية<br class="hbr"> <em>بجودة عالية</em></h1>
-          <p class="p-hand">مع الأوائل.. مستقبلك أفضل</p>
-          <div><button class="btn poster-cta" onclick="openCat('books')">تسوّق الآن</button></div>
+          <div class="poster-ctas">
+            <button class="btn poster-cta" onclick="openCat('books')">تسوّق الآن</button>
+            <a class="btn poster-wa" id="posterWa" href="https://wa.me/201040470897" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-1.5-.7-2.6-1.9-3.3-3.3-.2-.3-.1-.5.1-.7.2-.2.7-.8.9-1.1.2-.2.1-.4 0-.6-.1-.2-.7-1.7-.9-2.3-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.4-1.1 1.1-1.1 2.6s1.1 3 1.3 3.2c.1.2 2.1 3.4 5.2 4.6 1.9.8 2.7.8 3.6.7.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.2-.6-.4zM12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.4A10 10 0 1 0 12 2z"/></svg>
+              <span>تسوق عبر واتساب</span>
+            </a>
+          </div>
         </div>
         <img class="p-kid p-girl" data-ph="girl" alt="">
         <img class="p-kid p-boy" data-ph="boy" alt="">
@@ -924,10 +946,11 @@ const ICON = {
   truck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7" cy="18.5" r="1.6"/><circle cx="17.5" cy="18.5" r="1.6"/></svg>',
   book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h7v15H4z"/><path d="M13 5h7v15h-7z"/></svg>'
 };
-function toast(msg, cartLink){
+function toast(msg, cartLink, kind){
   const t=$('#toastInner');
-  t.innerHTML = ICON.check+'<span>'+esc(msg)+'</span>'
+  t.innerHTML = (kind==='warn'?ICON.x:ICON.check)+'<span>'+esc(msg)+'</span>'
     + (cartLink ? '<button class="tact" onclick="toastGoCart()">اذهب للسلة ›</button>' : '');
+  t.classList.toggle('warn', kind==='warn');
   t.classList.add('show');
   clearTimeout(toast._t);
   toast._t=setTimeout(()=>t.classList.remove('show'), cartLink?5200:2400);
@@ -1173,11 +1196,11 @@ function phead(title, sub, step){
     </div>${progressHTML(step)}`;
 }
 function bookRow(it){
-  return `<button class="brow" onclick="openBook('${esc(itemKey(it))}')">
+  return `<button class="brow${it.out?' out':''}" onclick="openBook('${esc(itemKey(it))}')">
       <span class="bthumb">${bookCover(it,'sm')}</span>
       <span class="tx"><b>${esc(it.title)}</b><span>${esc(it.desc || (it.g ? it.s + ' · ' + gName(it.g) : it.s))}</span>
         <span class="line2"><span class="tags">${(it.cat||'books')==='books'?`<span class="tag2">الترم ${termName(it.term)}</span>`:''}</span>
-        ${rowPrice(it)}</span></span>
+        ${rowPrice(it)}${it.out?'<span class="tag2 out">غير متوفر</span>':''}</span></span>
       <span class="ar">${ICON.chev}</span></button>`;
 }
 
@@ -1232,7 +1255,7 @@ function renderFlow(){
   const s = seriesOf(it.s);
   const psub = it.cat!=='books' ? (it.desc || catName(it.cat)) : (s.name + ' · ' + gName(it.g) + ' · الترم ' + termName(it.term));
   body.innerHTML = crumb + phead(it.title, psub, 5)
-    + `<div class="prod">
+    + `<div class="prod${it.out?' out':''}">
         <div class="coverbox">${bookCover(it,'lg')}</div>
         <div class="pinfo">
           <h1>${esc(it.title)}</h1>
@@ -1253,9 +1276,13 @@ function renderFlow(){
             <li>${ICON.check}<span>ورق أصلي ومطبوع من دار النشر</span></li>
           </ul>
           <div class="buyrow">
-            <button class="btn btn-green" onclick="addToCart()">${ICON.cart} أضف للسلة</button>
-            <button class="btn btn-red buyfull" onclick="buyNow()">شراء الآن</button>
+            ${it.out
+              ? `<button class="btn btn-green is-off" aria-disabled="true" onclick="addToCart()">${ICON.cart} أضف للسلة</button>
+                 <button class="btn btn-red buyfull is-off" aria-disabled="true" onclick="buyNow()">شراء الآن</button>`
+              : `<button class="btn btn-green" onclick="addToCart()">${ICON.cart} أضف للسلة</button>
+                 <button class="btn btn-red buyfull" onclick="buyNow()">شراء الآن</button>`}
           </div>
+          ${it.out?`<div class="outrow"><p class="outnote">${ICON.x}<span>المنتج غير متوفر حاليًا</span></p></div>`:''}
           ${inCart?`<div class="incart">${ICON.check}<span>الكتاب في السلة — الكمية ${inCart.qty}</span><button class="linkcart" onclick="nav('cart')">اذهب للسلة ›</button></div>`:''}
         </div>
       </div>`;
@@ -1362,6 +1389,7 @@ function moreBooks(){
 }
 function addToCart(silent){
   const it = CATALOG.find(i=>itemKey(i)===S.item); if(!it) return;
+  if(it.out){ if(!silent) toast('المنتج غير متوفر حاليًا', false, 'warn'); return; }
   const found = S.cart.find(i=>i.key===itemKey(it));
   if(found){
     /* المنتج موجود خلاص: مبنزودش الكمية. الكمية تتغير من + و − جوّه السلة بس */
@@ -1375,6 +1403,7 @@ function addToCart(silent){
 }
 function buyNow(){
   const it = CATALOG.find(i=>itemKey(i)===S.item);
+  if(it && it.out){ toast('المنتج غير متوفر حاليًا', false, 'warn'); return; }
   if(it && !S.cart.find(i=>i.key===itemKey(it))){
     S.cart.push({key:itemKey(it), title:it.title, it:it, price:payOf(it), orig:priceOf(it), qty:1});
     saveCart(); syncChrome();
@@ -1383,10 +1412,18 @@ function buyNow(){
 }
 
 /* ---------- رسومات الواجهة والأقسام ---------- */
+function syncHeroWa(){
+  const a=document.getElementById('posterWa'); if(!a) return;
+  const n=String(CONFIG.whatsapp||'').replace(/[^0-9]/g,'');
+  if(!n){ a.style.display='none'; return; }
+  a.style.display='';
+  a.href='https://wa.me/'+n+'?text='+encodeURIComponent('عايز أشتري من الأوائل');
+}
 function renderPosterArt(){
   const src=document.querySelector('.brand img');
   const lg=document.getElementById('posterLogo');
   if(src && lg) lg.src=src.src;
+  syncHeroWa();
   document.querySelectorAll('.p-kid[data-ph]').forEach(function(im){
     const p=PHOTOS[im.getAttribute('data-ph')];
     if(p) im.src=p;
@@ -1428,11 +1465,13 @@ function renderCart(){
   }
 
   const t=cartTotal();
+  const outKeys=S.cart.filter(function(i){ const l=CATALOG.find(x=>itemKey(x)===i.key); return l && l.out; }).map(i=>i.key);
   const items=S.cart.map((i,k)=>{
     const oo=Number(i.it&&i.it.old)||0;
     const oldP = oo>Number(i.price) ? oo : ((Number(i.orig)>Number(i.price))?Number(i.orig):0);
+    const isOut = outKeys.indexOf(i.key)>=0;
     return `
-    <div class="ci">
+    <div class="ci${isOut?' out':''}">
       <span class="cthumb">${bookCover(i.it,'sm')}</span>
       <div class="in">
         <div class="nm">${esc(i.title)}</div>
@@ -1440,7 +1479,7 @@ function renderCart(){
         <div class="pr"><b>${money(i.price)}</b>${oldP?` <s>${money(oldP)}</s>`:''} <small>/ نسخة</small></div>
         <div class="ctl">
           <div class="stepper sm"><button onclick="chQty(${k},-1)">−</button><span class="v">${i.qty}</span><button onclick="chQty(${k},1)">+</button></div>
-          <button class="rm" onclick="rmItem(${k})" title="حذف">${ICON.x}</button>
+          <button class="rm" onclick="rmItem(${k})" title="حذف">${ICON.x}</button>${isOut?'<span class="tag2 out">غير متوفر</span>':''}
         </div>
       </div>
     </div>`;}).join('');
@@ -1495,8 +1534,11 @@ function renderCart(){
         <div class="pay">${payOpts}</div>
       </div>
       <div style="margin-top:14px">
-        <button class="wa" onclick="submitOrder()">${ICON.wa} إتمام الطلب عبر واتساب</button>
-        <div class="wa-note">هيتفتح واتساب برسالة فيها طلبك وبياناتك — ابعت الرسالة وهنأكدلك الطلب.</div>
+        ${outKeys.length
+          ? `<button class="wa" style="opacity:.5;box-shadow:none;cursor:not-allowed" onclick="toast('غير متوفر — شيل المنتجات اللي مش متوفرة الأول',false,'warn')">${ICON.wa} إتمام الطلب عبر واتساب</button>
+             <div class="wa-note">في منتجات في سلتك بقت «غير متوفر» — شيلها عشان تكمّل الطلب.</div>`
+          : `<button class="wa" onclick="submitOrder()">${ICON.wa} إتمام الطلب عبر واتساب</button>
+             <div class="wa-note">هيتفتح واتساب برسالة فيها طلبك وبياناتك — ابعت الرسالة وهنأكدلك الطلب.</div>`}
       </div>
     </div>
   </div>`;
@@ -1556,6 +1598,9 @@ function orderMessage(){
 function waLink(){ return 'https://wa.me/'+CONFIG.whatsapp+'?text='+encodeURIComponent(orderMessage()); }
 function submitOrder(){
   const c=S.customer, bad=[];
+  if(S.cart.some(function(i){ const l=CATALOG.find(x=>itemKey(x)===i.key); return l && l.out; })){
+    toast('غير متوفر — شيل المنتجات اللي مش متوفرة الأول', false, 'warn'); return;
+  }
   if(!c.name || c.name.trim().length<3) bad.push(['fName','اكتب اسمك بالكامل']);
   if(!/^01[0125][0-9]{8}$/.test((c.phone||'').trim())) bad.push(['fPhone','رقم الموبايل لازم ١١ رقم ويبدأ بـ 01']);
   if(CONFIG.allGovs && (c.pickup||'store')==='home' && !c.area) bad.push(['fArea','اختار المنطقة الأول']);
@@ -1720,6 +1765,7 @@ function renderSocial(){
     return '<a href="'+esc(it[0])+'" target="_blank" rel="noopener" aria-label="'+it[1]+'" title="'+it[1]+'"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="'+it[2]+'"/></svg></a>';
   }).join('');
   el.style.display=items.length?'flex':'none';
+  syncHeroWa();
 }
 function _cfgReady(){
   const cfg = window.FIREBASE_CONFIG || {};
@@ -1791,7 +1837,7 @@ function applyCatalogData(d){
       return {key:key, title:m.name, g:m.grade, s:(cos.find(function(c){return c.id===m.company;})||{}).name||'',
               subj:m.subject||'multi', term:Number(m.term)||1, img:m.cover?key:null, price:pr,
               cat:(m.category||'books'), disc:dc, final:finalPrice(pr, dc), old:Number(m.old)||0,
-              desc:m.desc||null};
+              desc:m.desc||null, out:(m.outOfStock===true)};
     }).filter(function(x){ return x.s; });
     return CATALOG.length>0;
   }catch(e){ return false; }
