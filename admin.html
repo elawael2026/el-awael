@@ -1153,13 +1153,34 @@ async function saveMaterial(){
   }catch(e){ toast('مشكلة في الحفظ: '+e.message); }
 }
 async function delMaterial(id, company){
-  if(!confirm('تحذف المادة دي؟')) return;
-  const co = company || sel || ((D.materials.find(function(x){return x.id===id;})||{}).company);
+  const m = D.materials.find(function(x){ return x.id===id; });
+  const co = company || sel || (m && m.company);
   if(!co || !id){ toast('مشكلة في الحذف: المادة مش متحددة'); return; }
+  const backup = m ? Object.assign({}, m) : null;
   try{
     await db.collection('companies').doc(co).collection('materials').doc(id).delete();
-    await loadCatalog(); render(); toast('تم الحذف');
+    await loadCatalog(); render();
+    if(backup) undoDelete(co, backup); else toast('تم الحذف');
   }catch(e){ toast('مشكلة في الحذف: '+e.message); }
+}
+function undoDelete(co, m){
+  const t=document.getElementById('toast'); if(!t){ return; }
+  const data=Object.assign({}, m); delete data.id; delete data.company;
+  t.innerHTML='';
+  const sp=document.createElement('span'); sp.textContent='اتحذف';
+  const b=document.createElement('button');
+  b.textContent='تراجع';
+  b.style.cssText='margin-inline-start:14px;font:inherit;font-weight:800;color:#ffd166;background:transparent;border:0;cursor:pointer;text-decoration:underline';
+  b.onclick=async function(){
+    b.disabled=true;
+    try{
+      await db.collection('companies').doc(co).collection('materials').doc(m.id).set(data);
+      await loadCatalog(); render(); t.classList.remove('on'); toast('رجع تاني');
+    }catch(e){ toast('مشكلة في الاستعادة: '+e.message); }
+  };
+  t.appendChild(sp); t.appendChild(b);
+  t.classList.add('on'); clearTimeout(t._t);
+  t._t=setTimeout(function(){ t.classList.remove('on'); }, 3000);
 }
 
 function showSeedStatus(on, msg, pct){
