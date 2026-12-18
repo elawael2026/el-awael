@@ -821,7 +821,7 @@ function matRowHtml(m, drag){
           <span class="avlab${m.outOfStock===true?' off':''}">${m.outOfStock===true?'غير متوفر':'متوفر'}</span>
         </span>
         <button class="btn sm" onclick="event.stopPropagation();openMaterial('${m.id}')">تعديل</button>
-        <button class="btn sm red" onclick="event.stopPropagation();delMaterial('${m.id}')">حذف</button>
+        <button class="btn sm red" onclick="event.stopPropagation();delMaterial('${m.id}','${m.company||''}')">حذف</button>
       </div>
     </div>`;
 }
@@ -1152,10 +1152,12 @@ async function saveMaterial(){
     toast(oldPrice && oldPrice<=price ? 'تم الحفظ — «السعر قبل» مش أكبر من «السعر بعد» فمش هيظهر' : 'تم الحفظ — ظاهر على الموقع');
   }catch(e){ toast('مشكلة في الحفظ: '+e.message); }
 }
-async function delMaterial(id){
+async function delMaterial(id, company){
   if(!confirm('تحذف المادة دي؟')) return;
+  const co = company || sel || ((D.materials.find(function(x){return x.id===id;})||{}).company);
+  if(!co || !id){ toast('مشكلة في الحذف: المادة مش متحددة'); return; }
   try{
-    await db.collection('companies').doc(sel).collection('materials').doc(id).delete();
+    await db.collection('companies').doc(co).collection('materials').doc(id).delete();
     await loadCatalog(); render(); toast('تم الحذف');
   }catch(e){ toast('مشكلة في الحذف: '+e.message); }
 }
