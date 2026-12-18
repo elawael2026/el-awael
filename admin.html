@@ -15,6 +15,8 @@ a{color:inherit}
 .top img.lg{height:38px;width:auto}
 .top h1{font-size:17px;font-weight:800}
 .top .sp{flex:1}
+.btn:active{transform:scale(.96);opacity:.85}
+.btn.sm.red:active{opacity:.45;transform:scale(.92)}
 .btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.15s}
 .btn:hover{border-color:#d9d5d1;background:#fdfcfc}
 .btn.primary{background:var(--green);color:#fff;border-color:var(--green)}
@@ -1009,9 +1011,11 @@ async function saveSubject(){
 async function delSubject(key){
   const bs=catMats('books').filter(function(m){ return m.grade===V.grade && Number(m.term)===Number(V.term) && m.subject===key; });
   if(bs.length) return toast('فيها '+bs.length+' كتب — احذف الكتب الأول');
+  const keep=SUBJ.slice();
   SUBJ=SUBJ.filter(function(x){ return !(x.key===key && x.g===V.grade && Number(x.term)===Number(V.term)); });
-  try{ await saveSubjects(); renderCatalog(); toast('تم حذف المادة'); }
-  catch(e){ toast('مشكلة في الحذف: '+e.message); }
+  renderCatalog();
+  try{ await saveSubjects(); toast('تم حذف المادة'); }
+  catch(e){ SUBJ=keep; renderCatalog(); toast('مشكلة في الحذف: '+e.message); }
 }
 function addBook(key){ openMaterial(null,{mode:'book',cat:'books',stage:V.stage,grade:V.grade,term:Number(V.term)||1,subject:key}); }
 function addProduct(cat){
@@ -1161,15 +1165,19 @@ async function saveMaterial(){
   }catch(e){ toast('مشكلة في الحفظ: '+e.message); }
 }
 async function delMaterial(id, company){
-  const m = D.materials.find(function(x){ return x.id===id; });
+  const idx = D.materials.findIndex(function(x){ return x.id===id; });
+  const m = idx>=0 ? D.materials[idx] : null;
   const co = company || sel || (m && m.company);
   if(!co || !id){ toast('مشكلة في الحذف: المادة مش متحددة'); return; }
   const backup = m ? Object.assign({}, m) : null;
+  if(idx>=0){ D.materials.splice(idx,1); render(); }
   try{
     await db.collection('companies').doc(co).collection('materials').doc(id).delete();
-    await loadCatalog(); render();
     if(backup) undoDelete(co, backup); else toast('تم الحذف');
-  }catch(e){ toast('مشكلة في الحذف: '+e.message); }
+  }catch(e){
+    if(backup){ D.materials.splice(idx,0,backup); render(); }
+    toast('مشكلة في الحذف: '+e.message);
+  }
 }
 function undoDelete(co, m){
   const t=document.getElementById('toast'); if(!t){ return; }
@@ -1181,9 +1189,11 @@ function undoDelete(co, m){
   b.style.cssText='margin-inline-start:14px;font:inherit;font-weight:800;color:#ffd166;background:transparent;border:0;cursor:pointer;text-decoration:underline';
   b.onclick=async function(){
     b.disabled=true;
+    if(!D.materials.some(function(x){ return x.id===m.id; })) D.materials.push(Object.assign({},m));
+    render();
     try{
       await db.collection('companies').doc(co).collection('materials').doc(m.id).set(data);
-      await loadCatalog(); render(); t.classList.remove('on'); toast('رجع تاني');
+      t.classList.remove('on'); toast('رجع تاني');
     }catch(e){ toast('مشكلة في الاستعادة: '+e.message); }
   };
   t.appendChild(sp); t.appendChild(b);
