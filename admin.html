@@ -913,6 +913,7 @@ function subjectsHtml(){
       + '</div><div class="acts">'
       + '<button class="btn sm" onclick="addBook(\''+s.key+'\')">+ إضافة كتاب</button>'
       + '<button class="btn sm" onclick="openSubjectModal(\''+s.key+'\')">تعديل المادة</button>'
+      + '<button class="btn sm red" title="حذف المادة" aria-label="حذف المادة" onclick="delSubject(\''+s.key+'\')">✕</button>'
       + '</div></div>'
       + '<div data-sortable="books">'
       + (bs.length? bs.map(function(m){ return matRowHtml(m,true); }).join('') : '<div class="empty" style="margin:2px 0 4px">مفيش كتب في المادة دي لسه.</div>')
@@ -1004,6 +1005,13 @@ async function saveSubject(){
   if(i>=0) SUBJ[i]=rec; else SUBJ.push(rec);
   try{ await saveSubjects(); closeModal('mSubj'); renderCatalog(); toast('تم حفظ المادة'); }
   catch(e){ toast('مشكلة في الحفظ: '+e.message); }
+}
+async function delSubject(key){
+  const bs=catMats('books').filter(function(m){ return m.grade===V.grade && Number(m.term)===Number(V.term) && m.subject===key; });
+  if(bs.length) return toast('فيها '+bs.length+' كتب — احذف الكتب الأول');
+  SUBJ=SUBJ.filter(function(x){ return !(x.key===key && x.g===V.grade && Number(x.term)===Number(V.term)); });
+  try{ await saveSubjects(); renderCatalog(); toast('تم حذف المادة'); }
+  catch(e){ toast('مشكلة في الحذف: '+e.message); }
 }
 function addBook(key){ openMaterial(null,{mode:'book',cat:'books',stage:V.stage,grade:V.grade,term:Number(V.term)||1,subject:key}); }
 function addProduct(cat){
