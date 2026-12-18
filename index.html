@@ -201,13 +201,14 @@ html[data-theme="dark"] .strip{background:#000}
 .crumbs button{color:var(--red);font-weight:700}
 .crumbs .sep{opacity:.45}
 .crumbs .cur{color:#333;font-weight:700}
-.phead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.phead{display:flex;align-items:center;gap:12px;margin-bottom:6px;min-width:0}
+.phead .tt{min-width:0}
 .back{flex:0 0 auto;width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:#fff;
   display:flex;align-items:center;justify-content:center;transition:all .15s ease}
 .back:hover{border-color:var(--black);transform:translateX(2px)}
 .back svg{width:18px;height:18px}
-.phead .tt h2{margin:0;font-size:clamp(19px,4.6vw,24px);font-weight:800;color:var(--black);line-height:1.3}
-.phead .tt p{margin:1px 0 0;font-size:12.5px;color:var(--muted)}
+.phead .tt h2{margin:0;font-size:clamp(19px,4.6vw,24px);font-weight:800;color:var(--black);line-height:1.3;overflow-wrap:break-word;word-break:break-word}
+.phead .tt p{margin:1px 0 0;font-size:12.5px;color:var(--muted);overflow-wrap:break-word}
 .phead .tt .bar{width:40px;height:3px;background:var(--red);border-radius:3px;margin-top:8px}
 .progress{display:flex;gap:6px;align-items:center;margin:14px 0 18px;font-size:11.5px;color:var(--muted)}
 .progress .d{width:6px;height:6px;border-radius:50%;background:#e2dfdb}
@@ -252,25 +253,28 @@ html[data-theme="dark"] .strip{background:#000}
 .brow .pr{color:var(--red);font-weight:800;font-size:14px;margin-top:3px}
 
 /* product */
-.prod{display:grid;grid-template-columns:1fr;gap:22px}
+.prod{display:grid;grid-template-columns:1fr;gap:22px;min-width:0}
+.prod>*{min-width:0}
+.pinfo{min-width:0;overflow-wrap:break-word}
 .coverbox{background:#fff;border:1px solid var(--line);border-radius:24px;padding:26px;display:flex;
   align-items:center;justify-content:center;min-height:280px;box-shadow:inset 0 0 60px rgba(20,20,20,.035)}
 .coverbox .bk{max-width:250px}
 .coverbox:hover .bk-in{transform:rotateY(-6deg)}
-.pinfo h1{margin:0 0 8px;font-size:clamp(19px,4.6vw,25px);font-weight:800;line-height:1.35;color:var(--black)}
+.pinfo h1{margin:0 0 8px;font-size:clamp(19px,4.6vw,25px);font-weight:800;line-height:1.35;color:var(--black);overflow-wrap:break-word;word-break:break-word}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 .chip{background:var(--soft);border:1px solid var(--line2);border-radius:999px;padding:5px 11px;font-size:11.5px;color:#4a4a4a}
 .chip.g{background:#f0f7ee;border-color:#dcecd8;color:var(--green);font-weight:700}
-.priceline{display:flex;align-items:baseline;gap:9px;margin:8px 0 2px}
+.priceline{display:flex;flex-wrap:wrap;align-items:baseline;gap:9px;margin:8px 0 2px;min-width:0}
 .priceline b{font-size:31px;font-weight:800;color:var(--red);line-height:1}
 .priceline span{font-size:12.5px;color:var(--muted)}
 .feats{list-style:none;padding:0;margin:16px 0 18px;display:grid;gap:9px}
 .feats li{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:#3b3b3b}
 .feats svg{flex:0 0 17px;width:17px;height:17px;color:var(--green);margin-top:3px}
-.buyrow{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.buyrow{display:flex;gap:9px;align-items:center;flex-wrap:wrap;min-width:0;max-width:100%}
+.buyrow .btn{min-width:0;max-width:100%}
 .buyrow .stepper{flex:0 0 auto}
-.buyrow .btn-green{flex:1 1 120px;padding-left:14px;padding-right:14px}
-.buyrow .buyfull{flex:1 1 100%}
+.buyrow .btn-green{flex:1 1 120px;min-width:0;padding-left:14px;padding-right:14px}
+.buyrow .buyfull{flex:1 1 100%;min-width:0}
 .stepper{display:inline-flex;align-items:center;border:1.5px solid #dedbd7;border-radius:13px;overflow:hidden;background:#fff}
 .stepper button{width:42px;height:46px;font-size:19px;font-weight:700}
 .stepper button:hover{background:var(--soft)}
@@ -925,7 +929,7 @@ function priceHTML(it, small){
   const orig=priceOf(it), fin=payOf(it), d=discOf(it), o=oldOf(it);
   const oldTag = o ? `<s>${money(o)}</s>` : '';
   if(d>0 && fin<orig){
-    return `<b>${money(fin)}</b>${oldTag||`<s>${money(orig)}</s>`}<span class="dsc">خصم ${arNum(Math.round(d))}٪</span>`;
+    return `<b>${money(fin)}</b>${oldTag||`<s>${money(orig)}</s>`}`;
   }
   return `<b>${money(fin)}</b>${oldTag}`;
 }
