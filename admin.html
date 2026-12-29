@@ -422,8 +422,9 @@ details.card summary::-webkit-details-marker{display:none}
 <script src="firebase-config.js"></script>
 <script>
 const CFG = window.FIREBASE_CONFIG || {};
-const STAGES=[{id:'kg',n:'رياض الأطفال'},{id:'p',n:'ابتدائي'},{id:'prep',n:'إعدادي'},{id:'sec',n:'ثانوي'}];
+const STAGES=[{id:'tamhidi',n:'التمهيدي'},{id:'kg',n:'رياض الأطفال'},{id:'p',n:'ابتدائي'},{id:'prep',n:'إعدادي'},{id:'sec',n:'ثانوي'}];
 const GRADES={
+  tamhidi:[['tamhidi','التمهيدي']],
   kg:[['kg1','كي جي 1'],['kg2','كي جي 2']],
   p:[['1p','أولى ابتدائي'],['2p','ثانية ابتدائي'],['3p','ثالثة ابتدائي'],['4p','رابعة ابتدائي'],['5p','خامسة ابتدائي'],['6p','سادسة ابتدائي']],
   prep:[['1prep','أولى إعدادي'],['2prep','ثانية إعدادي'],['3prep','ثالثة إعدادي']],
@@ -503,6 +504,7 @@ window.addEventListener('popstate', function(){
   }
   if(NAV_DEPTH>0) NAV_DEPTH--;
   if(typeof V!=='undefined'){
+    if(V.stage==='tamhidi'){ V.stage=null; V.grade=null; V.term=null; renderCatalog(); return; }
     if(V.term){ V.term=null; renderCatalog(); return; }
     if(V.grade){ V.grade=null; renderCatalog(); return; }
     if(V.stage){ V.stage=null; renderCatalog(); return; }
@@ -810,7 +812,7 @@ function priceCell(m){
 }
 function matRowHtml(m, drag){
   const isBook=(m.category||'books')==='books';
-  const sub = isBook ? (subjName(m.subject)+' — الترم '+(Number(m.term)===2?'الثاني':'الأول')) : (m.desc||'منتج');
+  const sub = isBook ? (subjName(m.subject)+(m.grade==='tamhidi'?'':' — الترم '+(Number(m.term)===2?'الثاني':'الأول'))) : (m.desc||'منتج');
   const handle = drag ? `<button class="drag-h" data-kind="books" onclick="event.stopPropagation()" title="اسحب لتغيير الترتيب" aria-label="تحريك">⠿</button>` : '';
   return `<div class="mat${m.outOfStock===true?' out':''}"${drag?' data-sortable-item data-id="'+m.id+'"':''} onclick="openMaterial('${m.id}')" style="cursor:pointer" title="اضغط للتعديل">
     ${handle}
@@ -951,6 +953,7 @@ function renderCatalog(){
   acts.innerHTML='';
   if(V.cat!=='books'){ body.innerHTML=productsHtml(V.cat); return; }
   if(!V.stage){ body.innerHTML=stageBtnsHtml(); return; }
+  if(V.stage==='tamhidi'){ V.grade='tamhidi'; V.term=1; }
   if(!V.grade){ body.innerHTML=gradeBtnsHtml(); return; }
   if(!V.term){ body.innerHTML=termBtnsHtml(); return; }
   body.innerHTML=subjectsHtml();
@@ -1094,7 +1097,14 @@ function fillCompanySelect(selectedId){
 }
 function fillGrades(){
   const st=document.getElementById('matStage').value;
-  document.getElementById('matGrade').innerHTML=(GRADES[st]||[]).map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('');
+  const mg=document.getElementById('matGrade');
+  mg.innerHTML=(GRADES[st]||[]).map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('');
+  /* التمهيدي: مفيش صف ولا ترم — بنخفي الخانتين والقيم بتتثبت */
+  const hide=(st==='tamhidi');
+  mg.parentElement.style.display = hide?'none':'';
+  const mt=document.getElementById('matTerm');
+  if(hide) mt.value='1';
+  mt.parentElement.style.display = hide?'none':'';
 }
 function openMaterial(id, ctx){
   if(DRAG_JUST) return;   /* لسه مسحوب — مش ضغطة */
